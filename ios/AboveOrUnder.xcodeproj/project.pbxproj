@@ -1,0 +1,215 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		A0A0A0A0A0A0A0A0A0000018 = { isa = PBXBuildFile; fileRef = A0A0A0A0A0A0A0A0A0000005; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A0A0A0A0A0A0A0A0A000001A = { isa = PBXContainerItemProxy; containerPortal = A0A0A0A0A0A0A0A0A0000001; proxyType = 1; remoteGlobalIDString = A0A0A0A0A0A0A0A0A000000D; remoteInfo = AboveOrUnderWidget; };
+		A0A0A0A0A0A0A0A0A0000017 /* Embed Foundation Extensions */ = { isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (A0A0A0A0A0A0A0A0A0000018,); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		A0A0A0A0A0A0A0A0A0000004 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AboveOrUnder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0A0A0A0A0A0A0A0A0000005 = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AboveOrUnderWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0A0A0A0A0A0A0A0A0000006 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AboveOrUnderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0A0A0A0A0A0A0A0A0000007 /* Shared */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		A0A0A0A0A0A0A0A0A0000008 /* App */ = { isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		A0A0A0A0A0A0A0A0A0000009 /* Widget */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Widget; sourceTree = "<group>"; };
+		A0A0A0A0A0A0A0A0A000000A /* Tests */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+		A0A0A0A0A0A0A0A0A000000B /* Config */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Config; sourceTree = "<group>"; };
+		A0A0A0A0A0A0A0A0A0000002 = { isa = PBXGroup; children = (A0A0A0A0A0A0A0A0A0000008, A0A0A0A0A0A0A0A0A0000007, A0A0A0A0A0A0A0A0A0000009, A0A0A0A0A0A0A0A0A000000A, A0A0A0A0A0A0A0A0A000000B, A0A0A0A0A0A0A0A0A0000003,); sourceTree = "<group>"; };
+		A0A0A0A0A0A0A0A0A0000003 /* Products */ = { isa = PBXGroup; children = (A0A0A0A0A0A0A0A0A0000004, A0A0A0A0A0A0A0A0A0000005, A0A0A0A0A0A0A0A0A0000006,); name = Products; sourceTree = "<group>"; };
+		A0A0A0A0A0A0A0A0A000000C /* AboveOrUnder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0A0A0A0A0A0A0A0A000001E;
+			buildPhases = (A0A0A0A0A0A0A0A0A000000F, A0A0A0A0A0A0A0A0A0000010, A0A0A0A0A0A0A0A0A0000011, A0A0A0A0A0A0A0A0A0000017,);
+			buildRules = ();
+			dependencies = (A0A0A0A0A0A0A0A0A0000019,);
+			fileSystemSynchronizedGroups = (A0A0A0A0A0A0A0A0A0000008, A0A0A0A0A0A0A0A0A0000007,);
+			name = AboveOrUnder;
+			productName = AboveOrUnder;
+			productReference = A0A0A0A0A0A0A0A0A0000004;
+			productType = "com.apple.product-type.application";
+		};
+		A0A0A0A0A0A0A0A0A000000D /* AboveOrUnderWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0A0A0A0A0A0A0A0A0000021;
+			buildPhases = (A0A0A0A0A0A0A0A0A0000012, A0A0A0A0A0A0A0A0A0000013, A0A0A0A0A0A0A0A0A0000014,);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (A0A0A0A0A0A0A0A0A0000009, A0A0A0A0A0A0A0A0A0000007,);
+			name = AboveOrUnderWidget;
+			productName = AboveOrUnderWidget;
+			productReference = A0A0A0A0A0A0A0A0A0000005;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A0A0A0A0A0A0A0A0A000000E /* AboveOrUnderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0A0A0A0A0A0A0A0A0000024;
+			buildPhases = (A0A0A0A0A0A0A0A0A0000015, A0A0A0A0A0A0A0A0A0000016,);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (A0A0A0A0A0A0A0A0A000000A, A0A0A0A0A0A0A0A0A0000007,);
+			name = AboveOrUnderTests;
+			productName = AboveOrUnderTests;
+			productReference = A0A0A0A0A0A0A0A0A0000006;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A0A0A0A0A0A0A0A0A0000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; };
+			buildConfigurationList = A0A0A0A0A0A0A0A0A000001B;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, id, es, Base,);
+			mainGroup = A0A0A0A0A0A0A0A0A0000002;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A0A0A0A0A0A0A0A0A0000003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A0A0A0A0A0A0A0A0A000000C, A0A0A0A0A0A0A0A0A000000D, A0A0A0A0A0A0A0A0A000000E,);
+		};
+		A0A0A0A0A0A0A0A0A000000F = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A0A0A0A0A0A0A0A0A0000010 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A0A0A0A0A0A0A0A0A0000011 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A0A0A0A0A0A0A0A0A0000012 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A0A0A0A0A0A0A0A0A0000013 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A0A0A0A0A0A0A0A0A0000014 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A0A0A0A0A0A0A0A0A0000015 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A0A0A0A0A0A0A0A0A0000016 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A0A0A0A0A0A0A0A0A0000019 = { isa = PBXTargetDependency; target = A0A0A0A0A0A0A0A0A000000D; targetProxy = A0A0A0A0A0A0A0A0A000001A; };
+		A0A0A0A0A0A0A0A0A000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				CURRENT_PROJECT_VERSION = "1";
+				MARKETING_VERSION = "1.0";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = "iphoneos";
+				SWIFT_VERSION = "5.0";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				GENERATE_INFOPLIST_FILE = "YES";
+				CODE_SIGN_STYLE = "Automatic";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = "YES";
+				SWIFT_EMIT_LOC_STRINGS = "YES";
+				ONLY_ACTIVE_ARCH = "YES";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+				ENABLE_TESTABILITY = "YES";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+			};
+			name = Debug;
+		};
+		A0A0A0A0A0A0A0A0A000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				CURRENT_PROJECT_VERSION = "1";
+				MARKETING_VERSION = "1.0";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = "iphoneos";
+				SWIFT_VERSION = "5.0";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				GENERATE_INFOPLIST_FILE = "YES";
+				CODE_SIGN_STYLE = "Automatic";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = "YES";
+				SWIFT_EMIT_LOC_STRINGS = "YES";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				VALIDATE_PRODUCT = "YES";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		A0A0A0A0A0A0A0A0A000001F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+				CODE_SIGN_ENTITLEMENTS = "Config/App.entitlements";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pyudi.aboveorunder";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Above or Under";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = "NO";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Debug;
+		};
+		A0A0A0A0A0A0A0A0A0000020 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+				CODE_SIGN_ENTITLEMENTS = "Config/App.entitlements";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pyudi.aboveorunder";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Above or Under";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = "NO";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Release;
+		};
+		A0A0A0A0A0A0A0A0A0000022 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Config/Widget.entitlements";
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Above or Under";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pyudi.aboveorunder.widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+			};
+			name = Debug;
+		};
+		A0A0A0A0A0A0A0A0A0000023 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Config/Widget.entitlements";
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Above or Under";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pyudi.aboveorunder.widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+			};
+			name = Release;
+		};
+		A0A0A0A0A0A0A0A0A0000025 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pyudi.aboveorunder.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		A0A0A0A0A0A0A0A0A0000026 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pyudi.aboveorunder.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		A0A0A0A0A0A0A0A0A000001B = { isa = XCConfigurationList; buildConfigurations = (A0A0A0A0A0A0A0A0A000001C, A0A0A0A0A0A0A0A0A000001D,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A0A0A0A0A0A0A0A0A000001E = { isa = XCConfigurationList; buildConfigurations = (A0A0A0A0A0A0A0A0A000001F, A0A0A0A0A0A0A0A0A0000020,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A0A0A0A0A0A0A0A0A0000021 = { isa = XCConfigurationList; buildConfigurations = (A0A0A0A0A0A0A0A0A0000022, A0A0A0A0A0A0A0A0A0000023,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A0A0A0A0A0A0A0A0A0000024 = { isa = XCConfigurationList; buildConfigurations = (A0A0A0A0A0A0A0A0A0000025, A0A0A0A0A0A0A0A0A0000026,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = A0A0A0A0A0A0A0A0A0000001;
+}
