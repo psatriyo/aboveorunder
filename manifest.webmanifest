@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Above or Under",
+  "short_name": "Above/Under",
+  "description": "Check whether your AI usage is pacing under or above your plan limit.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f4fb",
+  "theme_color": "#5b5bd6",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

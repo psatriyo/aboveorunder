@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Check whether your weekly AI usage is pacing under or over your plan limit.">
+    <meta name="description" content="Check whether your AI usage is pacing under or above your plan limit.">
     <meta name="theme-color" content="#f4f4fb" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#111118" media="(prefers-color-scheme: dark)">
     <title>Above or Under · AI Usage Pace</title>
@@ -11,12 +11,15 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://limit.pyudi.com/">
     <meta property="og:title" content="Above or Under · AI Usage Pace">
-    <meta property="og:description" content="Check whether your weekly AI usage is pacing under or over your plan limit.">
+    <meta property="og:description" content="Check whether your AI usage is pacing under or above your plan limit.">
     <meta property="og:image" content="https://limit.pyudi.com/og.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Above or Under: a green UNDER verdict above a usage bar at 42% with 58% of the week elapsed.">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Above/Under">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b5bd6'/%3E%3Cpath d='M9 13l7-6 7 6M9 19l7 6 7-6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <style>
         :root {
@@ -28,8 +31,10 @@
             --border: #e4e4ef;
             --text: #1c1c28;
             --text-2: #5d5d72;
-            --text-3: #8b8ba0;
+            --text-3: #66667c;
             --accent: #5b5bd6;
+            --on-accent: #ffffff;
+            --on-tone: #ffffff;
             --accent-soft: rgba(91, 91, 214, 0.12);
             --accent-border: rgba(91, 91, 214, 0.35);
             --time: #8b8ba0;
@@ -37,6 +42,10 @@
             --under-bar: #30a46c;
             --under-soft: #e9f7ef;
             --under-border: #b7e4c7;
+            --warn: #8a5300;
+            --warn-bar: #e79d13;
+            --warn-soft: #fff5e0;
+            --warn-border: #f0d49a;
             --over: #c4302b;
             --over-bar: #e5484d;
             --over-soft: #fdeceb;
@@ -55,8 +64,10 @@
                 --border: #2e2e3d;
                 --text: #ededf5;
                 --text-2: #a9a9bd;
-                --text-3: #77778c;
+                --text-3: #9c9cb1;
                 --accent: #8b8dff;
+                --on-accent: #111118;
+                --on-tone: #111118;
                 --accent-soft: rgba(139, 141, 255, 0.16);
                 --accent-border: rgba(139, 141, 255, 0.4);
                 --time: #77778c;
@@ -64,6 +75,10 @@
                 --under-bar: #3dd68c;
                 --under-soft: rgba(61, 214, 140, 0.1);
                 --under-border: rgba(61, 214, 140, 0.3);
+                --warn: #ffc53d;
+                --warn-bar: #ffc53d;
+                --warn-soft: rgba(255, 197, 61, 0.1);
+                --warn-border: rgba(255, 197, 61, 0.3);
                 --over: #ff6369;
                 --over-bar: #ff6369;
                 --over-soft: rgba(255, 99, 105, 0.1);
@@ -116,7 +131,7 @@
 
         button:focus-visible,
         input:focus-visible {
-            outline: 3px solid var(--accent-soft);
+            outline: 3px solid var(--accent);
             outline-offset: 2px;
         }
 
@@ -151,8 +166,20 @@
             transition: background 0.2s, color 0.2s;
         }
 
+        /* Small controls keep their look but take taps over a 44px tall area. */
+        .lang-switch button, .link-btn, .confirm-btn { position: relative; }
+        .lang-switch button::after, .link-btn::after, .confirm-btn::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 44px;
+            transform: translateY(-50%);
+        }
+
         .lang-switch button:hover { color: var(--text); }
-        .lang-switch button.active { background: var(--accent); color: #fff; }
+        .lang-switch button.active { background: var(--accent); color: var(--on-accent); }
 
         /* ---------- Header ---------- */
         header {
@@ -194,6 +221,8 @@
             padding: 24px;
         }
 
+        .card-title:focus { outline: none; }
+
         .card-title {
             font-size: 12px;
             font-weight: 600;
@@ -205,7 +234,7 @@
 
         .field { min-width: 0; }
 
-        .field + .field {
+        .field:not([hidden]) ~ .field {
             margin-top: 22px;
             padding-top: 22px;
             border-top: 1px dashed var(--border);
@@ -263,7 +292,7 @@
             border-radius: 7px;
             border: none;
             background: var(--accent);
-            color: #fff;
+            color: var(--on-accent);
             font-size: 13px;
             font-weight: 600;
         }
@@ -282,8 +311,11 @@
 
         .field > .segmented:last-child { margin-bottom: 0; }
 
+        .segmented.three { grid-template-columns: repeat(3, 1fr); }
+
         .segmented button {
-            padding: 9px 10px;
+            min-height: 44px;
+            padding: 9px 6px;
             border: none;
             border-radius: 8px;
             background: transparent;
@@ -310,7 +342,7 @@
         }
 
         .weekdays button {
-            min-height: 42px;
+            min-height: 44px;
             padding: 0 2px;
             border: 1.5px solid var(--border);
             border-radius: 10px;
@@ -330,7 +362,7 @@
         .weekdays button.active {
             background: var(--accent);
             border-color: var(--accent);
-            color: #fff;
+            color: var(--on-accent);
         }
 
         /* Steppers */
@@ -388,7 +420,39 @@
             text-overflow: ellipsis;
         }
 
-        .step-value { display: flex; align-items: center; justify-content: center; }
+        input.step-value {
+            min-width: 0;
+            margin: 0;
+            -webkit-appearance: none;
+            appearance: none;
+            -moz-appearance: textfield;
+            color-scheme: light dark;
+        }
+
+        input[type="time"].step-value { display: block; }
+        input[type="time"]::-webkit-date-and-time-value { text-align: center; }
+        input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+        input[type="time"]::-webkit-datetime-edit { display: inline-block; }
+
+        .step-value::-webkit-outer-spin-button,
+        .step-value::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .text-input {
+            width: 100%;
+            min-height: 46px;
+            padding: 0 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-2);
+            color: var(--text);
+            font: inherit;
+            font-size: 16px;
+        }
+
+        .text-input::placeholder { color: var(--text-3); }
 
         .usage-stepper {
             display: grid;
@@ -415,23 +479,38 @@
             margin: 0;
         }
 
-        /* Range slider */
-        .slider-wrap { margin-top: 14px; }
+        /* Range slider: the element is 44px tall for touch, the drawn track 8px. */
+        .slider-wrap { margin-top: 2px; }
 
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
+            display: block;
             width: 100%;
+            height: 44px;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            --track: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 0%), var(--border) var(--fill, 0%));
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
             height: 8px;
             border-radius: 999px;
-            background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 0%), var(--border) var(--fill, 0%));
-            cursor: pointer;
+            background: var(--track);
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 8px;
+            border-radius: 999px;
+            background: var(--track);
         }
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 22px;
-            height: 22px;
+            width: 26px;
+            height: 26px;
+            margin-top: -9px;
             border-radius: 50%;
             background: var(--surface);
             border: 3px solid var(--accent);
@@ -439,8 +518,8 @@
         }
 
         input[type="range"]::-moz-range-thumb {
-            width: 16px;
-            height: 16px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             background: var(--surface);
             border: 3px solid var(--accent);
@@ -452,8 +531,105 @@
             justify-content: space-between;
             color: var(--text-3);
             font-size: 11px;
-            margin-top: 6px;
+            margin-top: -6px;
         }
+
+        .age-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 32px;
+            margin-top: 14px;
+            color: var(--text-2);
+            font-size: 13px;
+        }
+
+        .age-row.stale { color: var(--warn); font-weight: 600; }
+
+        .pill-btn {
+            min-height: 44px;
+            padding: 8px 16px;
+            border: 1.5px solid var(--accent-border);
+            border-radius: 12px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .pill-btn:hover { border-color: var(--accent); }
+        .empty .pill-btn { margin-top: 14px; }
+
+        /* ---------- Limits ---------- */
+        .limit-list { list-style: none; display: grid; gap: 8px; }
+
+        .limit-row {
+            width: 100%;
+            min-height: 56px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 2px 12px;
+            align-items: baseline;
+            padding: 10px 14px;
+            text-align: left;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface-2);
+        }
+
+        .limit-row:hover, .limit-row[aria-pressed="true"] { border-color: var(--accent); }
+        .limit-row[aria-pressed="true"] { background: var(--accent-soft); }
+        .limit-name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+        .limit-status { font-size: 12px; font-weight: 700; color: var(--text-3); }
+        .limit-row.under .limit-status { color: var(--under); }
+        .limit-row.slight .limit-status { color: var(--warn); }
+        .limit-row.over .limit-status { color: var(--over); }
+        .limit-row.even .limit-status { color: var(--accent); }
+        .limit-sub { grid-column: 1 / -1; font-size: 13px; color: var(--text-2); }
+        .add-limit { align-self: center; }
+
+        .title-name {
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--text-2);
+        }
+
+        .title-name:not(:empty)::before { content: '· '; }
+
+        /* ---------- Settings ---------- */
+        .closed-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .closed-row .hint { margin-top: 0; }
+        .actions { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
+        .link-btn.danger { color: var(--over); }
+        .done-btn { width: 100%; margin-top: 22px; }
+
+        /* ---------- Toast ---------- */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(16px + env(safe-area-inset-bottom));
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: max-content;
+            max-width: calc(100% - 32px);
+            padding: 12px 18px;
+            border-radius: 12px;
+            background: var(--text);
+            color: var(--bg);
+            font-size: 14px;
+            line-height: 1.4;
+            transform: translateX(-50%);
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .toast.show { visibility: visible; opacity: 1; }
+        .toast .link-btn { color: inherit; text-decoration: underline; }
+        .toast button:focus-visible { outline-color: var(--bg); }
 
         /* ---------- Results ---------- */
         .empty {
@@ -487,6 +663,18 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        .results.sample { opacity: 0.55; }
+
+        .tag {
+            float: right;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
         .verdict {
             display: flex;
             align-items: center;
@@ -499,7 +687,9 @@
 
         .verdict.under { background: var(--under-soft); border-color: var(--under-border); }
         .verdict.over { background: var(--over-soft); border-color: var(--over-border); }
+        .verdict.slight { background: var(--warn-soft); border-color: var(--warn-border); }
         .verdict.even { background: var(--accent-soft); border-color: var(--accent-border); }
+        .verdict.stale { background: var(--surface-2); border-color: var(--border); }
 
         .verdict-icon {
             width: 52px;
@@ -508,25 +698,29 @@
             flex-shrink: 0;
             display: grid;
             place-items: center;
-            color: #fff;
+            color: var(--on-tone);
         }
 
         .verdict.under .verdict-icon { background: var(--under-bar); }
         .verdict.over .verdict-icon { background: var(--over-bar); }
+        .verdict.slight .verdict-icon { background: var(--warn-bar); color: #111118; }
         .verdict.even .verdict-icon { background: var(--accent); }
+        .verdict.stale .verdict-icon { background: var(--text-3); color: var(--surface); }
         .verdict-icon svg { display: none; }
-        .verdict.under .icon-under, .verdict.over .icon-over, .verdict.even .icon-even { display: block; }
+        .verdict.under .icon-under, .verdict.over .icon-over, .verdict.slight .icon-over, .verdict.even .icon-even { display: block; }
 
         .verdict-word {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: 800;
-            letter-spacing: 0.02em;
-            line-height: 1;
+            letter-spacing: 0.01em;
+            line-height: 1.1;
         }
 
         .verdict.under .verdict-word { color: var(--under); }
         .verdict.over .verdict-word { color: var(--over); }
+        .verdict.slight .verdict-word { color: var(--warn); }
         .verdict.even .verdict-word { color: var(--accent); }
+        .verdict.stale .verdict-word { color: var(--text-2); }
 
         .verdict-text {
             color: var(--text);
@@ -534,6 +728,11 @@
             line-height: 1.45;
             margin-top: 6px;
         }
+
+        .verdict-text { font-weight: 600; }
+        .verdict-gap { color: var(--text-2); font-size: 13px; line-height: 1.45; margin-top: 4px; }
+        .verdict-gap:empty { display: none; }
+        .stale-note { color: var(--warn); font-size: 13px; font-weight: 600; line-height: 1.45; margin-top: 10px; }
 
         /* Pace bar: usage fill over the elapsed part of the week, tick at even pace */
         .pace { margin-top: 22px; }
@@ -544,7 +743,7 @@
             gap: 12px;
             font-size: 13px;
             color: var(--text-2);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .pace-head strong { color: var(--text); font-weight: 700; }
@@ -586,8 +785,11 @@
         .fill.usage { background: var(--usage-color); }
 
         .pace.under { --usage-color: var(--under-bar); }
+        .pace.slight { --usage-color: var(--warn-bar); }
         .pace.over { --usage-color: var(--over-bar); }
         .pace.even { --usage-color: var(--accent); }
+        .pace.stale { --usage-color: var(--text-3); }
+
 
         .marker {
             position: absolute;
@@ -600,15 +802,33 @@
             transition: left 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
+        /* Where the current rate ends up at the reset: a dashed line, also shown beside its number below. */
+        .marker.projected {
+            background: repeating-linear-gradient(var(--accent) 0 3px, transparent 3px 5px);
+            opacity: 1;
+        }
+
+        .marker-row { position: relative; height: 18px; font-size: 11px; font-weight: 600; color: var(--text-2); }
+        .marker-row span { position: absolute; white-space: nowrap; }
+
+        .swatch.projected {
+            width: 2px;
+            height: 13px;
+            border-radius: 0;
+            background: repeating-linear-gradient(var(--accent) 0 3px, transparent 3px 5px);
+            margin-right: 5px;
+        }
+
         .days {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
+            display: flex;
+            overflow: hidden;
             margin-top: 6px;
             color: var(--text-3);
             font-size: 11px;
             text-align: center;
         }
 
+        .days span { white-space: nowrap; overflow: hidden; }
         .days span.today { color: var(--accent); font-weight: 700; }
 
         /* Stats */
@@ -643,6 +863,7 @@
         }
 
         .stat-value.good { color: var(--under); }
+        .stat-value.warn { color: var(--warn); }
         .stat-value.bad { color: var(--over); }
 
         .stat-sub {
@@ -651,6 +872,20 @@
             margin-top: 3px;
             line-height: 1.35;
         }
+
+        /* History */
+        .chart { display: block; width: 100%; height: auto; overflow: visible; }
+        .chart line, .chart polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+        .chart .axis { stroke: var(--border); }
+        .chart .even { stroke: var(--time); stroke-dasharray: 6 7; stroke-width: 2; }
+        .chart .now { stroke: var(--accent); stroke-width: 3; }
+        .chart .now-dot { fill: var(--accent); }
+        .chart .prev { stroke: var(--text-3); opacity: 0.6; }
+        .chart .prev-dot { fill: var(--text-3); opacity: 0.6; }
+        .chart-keys { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 12px; color: var(--text-2); }
+        .key-line { display: inline-block; width: 16px; margin-right: 6px; vertical-align: 3px; border-top: 3px solid var(--accent); }
+        .key-line.even { border-top: 2px dashed var(--time); }
+        .key-line.prev { border-top-color: var(--text-3); opacity: 0.6; }
 
         footer {
             text-align: center;
@@ -665,13 +900,14 @@
             h1 { font-size: 21px; }
             .card { padding: 18px; }
             .field-head { flex-wrap: wrap; }
+            .segmented button { font-size: 13px; }
             .weekdays button { font-size: 12px; }
             .step-row { grid-template-columns: 54px 44px minmax(0, 1fr) 44px; gap: 6px; }
             .step-row .step-btn, .step-value { min-height: 44px; }
             .step-value { font-size: 15px; padding: 0 6px; }
             .verdict { padding: 14px; gap: 12px; }
             .verdict-icon { width: 44px; height: 44px; }
-            .verdict-word { font-size: 24px; }
+            .verdict-word { font-size: 20px; }
             .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .stat:last-child { grid-column: 1 / -1; }
             .stat-value { font-size: 18px; }
@@ -702,33 +938,43 @@
             </div>
             <div>
                 <h1>Above or Under</h1>
-                <p class="subtitle" data-i18n="subtitle">Is your weekly AI usage ahead of the clock or behind it?</p>
+                <p class="subtitle" data-i18n="subtitle">Is your AI usage above or under an even pace?</p>
             </div>
         </header>
 
+        <section class="card" id="limitsCard" aria-labelledby="limitsTitle" hidden>
+            <h2 class="card-title" id="limitsTitle" data-i18n="limitsTitle">Your limits</h2>
+            <ul class="limit-list" id="limitList"></ul>
+        </section>
+
         <section class="card" id="usageCard" aria-labelledby="usageLabel">
-            <h2 class="card-title" id="usageLabel">Usage used</h2>
+            <h2 class="card-title"><span id="usageLabel">Used this week</span> <span class="title-name" id="usageLimitName"></span></h2>
             <div class="usage-stepper">
                 <button type="button" class="step-btn" data-step="usage" data-dir="-1" data-i18n-attr="aria-label:decrease">−</button>
-                <button type="button" class="usage-display num" id="usageDisplay" aria-describedby="usageDesc">—</button>
-                <input type="number" class="usage-edit num" id="usageEdit" min="0" max="100" step="1" inputmode="numeric" aria-labelledby="usageLabel" aria-describedby="usageDesc" hidden>
+                <button type="button" class="usage-display num" id="usageDisplay">–</button>
+                <input type="number" class="usage-edit num" id="usageEdit" min="0" max="100" step="1" inputmode="numeric" aria-labelledby="usageLabel" hidden>
                 <button type="button" class="step-btn" data-step="usage" data-dir="1" data-i18n-attr="aria-label:increase">+</button>
             </div>
             <div class="slider-wrap">
-                <input type="range" id="usageSlider" min="0" max="100" step="1" value="0" aria-labelledby="usageLabel">
+                <input type="range" id="usageSlider" min="0" max="100" step="1" value="0">
                 <div class="slider-scale" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
             </div>
-            <p class="hint" id="usageDesc" hidden></p>
+            <p class="hint" id="usageDesc" data-i18n="descRemaining" hidden></p>
+            <div class="age-row" id="ageRow" hidden>
+                <span id="ageText"></span>
+                <button type="button" class="link-btn" id="stillBtn"></button>
+            </div>
         </section>
 
         <section class="card" id="resultsCard" aria-labelledby="resultsTitle">
-            <h2 class="card-title" id="resultsTitle" data-i18n="paceTitle">Your pace</h2>
+            <h2 class="card-title"><span class="tag" id="sampleTag" data-i18n="example" hidden>Example</span><span id="resultsTitle" data-i18n="paceTitle">Your pace</span></h2>
 
             <div class="empty" id="emptyState">
                 <div class="empty-icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                 </div>
-                <span id="emptyText">Set your usage above and your weekly reset below.</span>
+                <p id="emptyText"></p>
+                <button type="button" class="pill-btn" id="freshBtn" hidden></button>
             </div>
 
             <div class="results" id="results" hidden>
@@ -741,35 +987,40 @@
                     <div>
                         <div class="verdict-word" id="status"></div>
                         <p class="verdict-text" id="verdictText"></p>
+                        <p class="verdict-gap" id="verdictGap"></p>
                     </div>
                 </div>
+
+                <p class="stale-note" id="staleNote" data-i18n="outOfDate" hidden></p>
 
                 <div class="pace" id="pace">
                     <div class="pace-head">
-                        <span><i class="swatch usage" aria-hidden="true"></i><span data-i18n="usageUsed">Usage used</span> <strong class="num" id="displayUsage"></strong></span>
-                        <span><i class="swatch time" aria-hidden="true"></i><span data-i18n="weekElapsed">Week elapsed</span> <strong class="num" id="timeElapsed"></strong></span>
+                        <span><i class="swatch usage" aria-hidden="true"></i><span data-i18n="usedShort">Used</span> <strong class="num" id="displayUsage"></strong></span>
+                        <span><i class="swatch time" aria-hidden="true"></i><span data-i18n="evenPace">Even pace</span> <strong class="num" id="timeElapsed"></strong></span>
                     </div>
+                    <div class="marker-row" aria-hidden="true"><span id="markerLabel" data-i18n="evenPace">Even pace</span></div>
                     <div class="track" aria-hidden="true">
                         <div class="fill time" id="timeFill"></div>
                         <div class="fill usage" id="usageFill"></div>
-                        <div class="marker" id="paceMarker" data-i18n-attr="title:evenPace"></div>
+                        <div class="marker" id="paceMarker"></div>
+                        <div class="marker projected" id="projMarker" hidden></div>
                     </div>
-                    <div class="days" id="dayLabels" aria-hidden="true"></div>
+                    <div class="days" id="partLabels" aria-hidden="true"></div>
                 </div>
 
-                <div class="stats">
+                <div class="stats" id="stats">
                     <div class="stat">
                         <div class="stat-label" data-i18n="resetsIn">Resets in</div>
                         <div class="stat-value num" id="resetsIn"></div>
                         <div class="stat-sub" id="resetsAt"></div>
                     </div>
                     <div class="stat">
-                        <div class="stat-label" data-i18n="dailyBudget">Daily budget left</div>
-                        <div class="stat-value num" id="dailyBudget"></div>
-                        <div class="stat-sub" id="dailyBudgetSub"></div>
+                        <div class="stat-label" id="budgetLabel">Daily budget left</div>
+                        <div class="stat-value num" id="budget"></div>
+                        <div class="stat-sub" id="budgetSub"></div>
                     </div>
                     <div class="stat">
-                        <div class="stat-label" data-i18n="projected">Projected at reset</div>
+                        <div class="stat-label"><i class="swatch projected" id="projSwatch" aria-hidden="true"></i><span data-i18n="projected">Projected at reset</span></div>
                         <div class="stat-value num" id="projected"></div>
                         <div class="stat-sub" id="projectedSub"></div>
                     </div>
@@ -779,68 +1030,131 @@
             <p class="sr-only" id="srVerdict" aria-live="polite"></p>
         </section>
 
+        <section class="card" id="historyCard" aria-labelledby="historyTitle" hidden>
+            <h2 class="card-title" id="historyTitle" data-i18n="historyTitle">History</h2>
+            <svg class="chart" id="historyChart" viewBox="0 0 500 140" role="img"></svg>
+            <div class="chart-keys" aria-hidden="true">
+                <span><i class="key-line"></i><span data-i18n="histNow">This window</span></span>
+                <span><i class="key-line even"></i><span data-i18n="evenPace">Even pace</span></span>
+                <span id="histPrevKey"><i class="key-line prev"></i><span data-i18n="histPrev">Previous window</span></span>
+            </div>
+            <p class="hint" id="histPrevEnd" hidden></p>
+            <p class="hint"><button type="button" class="link-btn" id="clearHistoryBtn" data-i18n="clearHistory">Clear history</button></p>
+        </section>
+
         <section class="card" id="cycleCard" aria-labelledby="cycleTitle">
-            <h2 class="card-title" id="cycleTitle" data-i18n="cycleTitle">Your cycle</h2>
+            <h2 class="card-title" id="cycleTitle" tabindex="-1">Your limit</h2>
 
-            <div class="field">
-                <div class="field-head">
-                    <span class="label" id="resetLabel" data-i18n="resetLabel">Weekly reset</span>
-                    <button type="button" class="link-btn" id="useNowBtn" data-i18n="resetNow" data-i18n-attr="title:resetNowTitle">Reset just now</button>
-                    <span class="reset-confirm" id="resetConfirm" role="group" aria-labelledby="resetConfirmText">
-                        <span id="resetConfirmText" data-i18n="resetConfirmQ">Reset to now?</span>
-                        <button type="button" class="confirm-btn" id="resetConfirmYes" data-i18n="confirm">Confirm</button>
-                        <button type="button" class="link-btn" id="resetConfirmNo" data-i18n="cancel">Cancel</button>
-                    </span>
-                </div>
-                <div class="segmented" id="dateModeToggle" role="group" data-i18n-attr="aria-label:dateTypeAria">
-                    <button type="button" data-value="day" aria-pressed="true" data-i18n="modeDay">Day &amp; time</button>
-                    <button type="button" data-value="in" aria-pressed="false" data-i18n="modeIn">Resets in</button>
-                </div>
-
-                <div id="dayInput">
-                    <div class="weekdays" id="weekdayChips" role="group" data-i18n-attr="aria-label:weekdayAria"></div>
-                    <div class="step-row">
-                        <span class="step-row-label" data-i18n="stepTime">Time</span>
-                        <button type="button" class="step-btn" data-step="time" data-dir="-1" data-i18n-attr="aria-label:timePrev">−</button>
-                        <div class="step-value num" id="timeValue">—</div>
-                        <button type="button" class="step-btn" data-step="time" data-dir="1" data-i18n-attr="aria-label:timeNext">+</button>
-                    </div>
-                </div>
-
-                <div class="step-rows" id="inInput" hidden>
-                    <div class="step-row">
-                        <span class="step-row-label" data-i18n="stepDays">Days</span>
-                        <button type="button" class="step-btn" data-step="days" data-dir="-1" data-i18n-attr="aria-label:daysPrev">−</button>
-                        <div class="step-value num" id="daysValue">—</div>
-                        <button type="button" class="step-btn" data-step="days" data-dir="1" data-i18n-attr="aria-label:daysNext">+</button>
-                    </div>
-                    <div class="step-row">
-                        <span class="step-row-label" data-i18n="stepHours">Hours</span>
-                        <button type="button" class="step-btn" data-step="hours" data-dir="-1" data-i18n-attr="aria-label:hoursPrev">−</button>
-                        <div class="step-value num" id="hoursValue">—</div>
-                        <button type="button" class="step-btn" data-step="hours" data-dir="1" data-i18n-attr="aria-label:hoursNext">+</button>
-                    </div>
-                </div>
-
-                <p class="hint" id="cycleSummary" aria-live="polite"></p>
+            <div class="closed-row" id="cycleClosed" hidden>
+                <p class="hint" id="cycleSummaryClosed"></p>
+                <button type="button" class="link-btn" id="editBtn" data-i18n="edit" aria-describedby="cycleSummaryClosed">Edit</button>
             </div>
 
-            <div class="field">
-                <div class="field-head">
-                    <span class="label" id="usageModeLabel" data-i18n="usageModeLabel">Your provider shows</span>
+            <div id="cycleBody">
+                <div class="field" id="nameField">
+                    <div class="field-head"><label class="label" for="nameInput" data-i18n="nameLabel">Name</label></div>
+                    <input type="text" class="text-input" id="nameInput" maxlength="40" autocomplete="off" data-i18n-attr="placeholder:namePlaceholder">
                 </div>
-                <div class="segmented" id="usageModeToggle" role="group" aria-labelledby="usageModeLabel">
-                    <button type="button" data-value="current" aria-pressed="true" data-i18n="usedSoFar">Used so far</button>
-                    <button type="button" data-value="remaining" aria-pressed="false" data-i18n="remaining">Remaining</button>
+
+                <div class="field" id="windowField">
+                    <div class="field-head"><span class="label" id="windowLabel" data-i18n="windowLabel">How often it resets</span></div>
+                    <div class="segmented three" id="windowToggle" role="group" aria-labelledby="windowLabel">
+                        <button type="button" data-value="week" data-i18n="window_week">Weekly</button>
+                        <button type="button" data-value="h5" data-i18n="window_h5">5 hours</button>
+                        <button type="button" data-value="month" data-i18n="window_month">Monthly</button>
+                    </div>
                 </div>
+
+                <div class="field" id="resetField">
+                    <div class="field-head">
+                        <span class="label" data-i18n="resetLabel">Next reset</span>
+                        <button type="button" class="link-btn" id="useNowBtn">Reset just now</button>
+                        <span class="reset-confirm" id="resetConfirm" role="group" aria-labelledby="resetConfirmText">
+                            <span id="resetConfirmText" data-i18n="resetConfirmQ">Reset to now?</span>
+                            <button type="button" class="confirm-btn" id="resetConfirmYes" data-i18n="confirm">Confirm</button>
+                            <button type="button" class="link-btn" id="resetConfirmNo" data-i18n="cancel">Cancel</button>
+                        </span>
+                    </div>
+                    <div class="segmented" id="dateModeToggle" role="group" data-i18n-attr="aria-label:dateTypeAria">
+                        <button type="button" data-value="day" data-i18n="modeDay">Day &amp; time</button>
+                        <button type="button" data-value="in" data-i18n="modeIn">Resets in</button>
+                    </div>
+
+                    <div class="step-rows" id="dayInput">
+                        <div class="weekdays" id="weekdayChips" role="group" data-i18n-attr="aria-label:weekdayAria"></div>
+                        <div class="step-row" id="dateRow">
+                            <span class="step-row-label" id="dateLabel" data-i18n="stepDate"></span>
+                            <button type="button" class="step-btn" data-step="date" data-dir="-1" data-i18n-attr="aria-label:datePrev">−</button>
+                            <input type="number" class="step-value num" id="dateInput" min="1" max="31" step="1" inputmode="numeric" placeholder="–" aria-labelledby="dateLabel">
+                            <button type="button" class="step-btn" data-step="date" data-dir="1" data-i18n-attr="aria-label:dateNext">+</button>
+                        </div>
+                        <div class="step-row">
+                            <span class="step-row-label" id="timeLabel" data-i18n="stepTime"></span>
+                            <button type="button" class="step-btn" data-step="time" data-dir="-1" data-i18n-attr="aria-label:timePrev">−</button>
+                            <input type="time" class="step-value num" id="timeInput" aria-labelledby="timeLabel">
+                            <button type="button" class="step-btn" data-step="time" data-dir="1" data-i18n-attr="aria-label:timeNext">+</button>
+                        </div>
+                    </div>
+
+                    <div class="step-rows" id="inInput" hidden>
+                        <div class="step-row" id="daysRow">
+                            <span class="step-row-label" id="daysLabel" data-i18n="stepDays"></span>
+                            <button type="button" class="step-btn" data-step="days" data-dir="-1" data-i18n-attr="aria-label:daysPrev">−</button>
+                            <input type="number" class="step-value num" id="daysInput" min="0" max="31" step="1" inputmode="numeric" placeholder="–" aria-labelledby="daysLabel">
+                            <button type="button" class="step-btn" data-step="days" data-dir="1" data-i18n-attr="aria-label:daysNext">+</button>
+                        </div>
+                        <div class="step-row">
+                            <span class="step-row-label" id="hoursLabel" data-i18n="stepHours"></span>
+                            <button type="button" class="step-btn" data-step="hours" data-dir="-1" data-i18n-attr="aria-label:hoursPrev">−</button>
+                            <input type="number" class="step-value num" id="hoursInput" min="0" max="23" step="1" inputmode="numeric" placeholder="–" aria-labelledby="hoursLabel">
+                            <button type="button" class="step-btn" data-step="hours" data-dir="1" data-i18n-attr="aria-label:hoursNext">+</button>
+                        </div>
+                        <div class="step-row">
+                            <span class="step-row-label" id="minutesLabel" data-i18n="stepMinutes"></span>
+                            <button type="button" class="step-btn" data-step="minutes" data-dir="-1" data-i18n-attr="aria-label:minutesPrev">−</button>
+                            <input type="number" class="step-value num" id="minutesInput" min="0" max="59" step="1" inputmode="numeric" placeholder="–" aria-labelledby="minutesLabel">
+                            <button type="button" class="step-btn" data-step="minutes" data-dir="1" data-i18n-attr="aria-label:minutesNext">+</button>
+                        </div>
+                    </div>
+                    <p class="hint" id="cycleSummary"></p>
+                </div>
+
+                <div class="field">
+                    <div class="field-head"><span class="label" id="usageModeLabel" data-i18n="usageModeLabel">Your provider shows</span></div>
+                    <div class="segmented" id="usageModeToggle" role="group" aria-labelledby="usageModeLabel">
+                        <button type="button" data-value="current" data-i18n="usedSoFar">Used so far</button>
+                        <button type="button" data-value="remaining" data-i18n="remaining">Remaining</button>
+                    </div>
+                </div>
+
+                <div class="field" id="offField">
+                    <div class="field-head"><span class="label" id="offLabel" data-i18n="offLabel">Days off</span></div>
+                    <div class="weekdays" id="offChips" role="group" aria-labelledby="offLabel"></div>
+                    <p class="hint" data-i18n="offHint"></p>
+                </div>
+
+                <div class="field actions" id="actionsField">
+                    <button type="button" class="link-btn" id="calendarBtn" data-i18n="addCalendar">Add reset to calendar</button>
+                    <button type="button" class="link-btn" id="linkBtn" data-i18n="copyLink">Copy link</button>
+                    <button type="button" class="link-btn danger" id="removeBtn" data-i18n="remove">Remove this limit</button>
+                </div>
+
+                <button type="button" class="pill-btn done-btn" id="doneBtn" data-i18n="done">Done</button>
             </div>
         </section>
 
+        <button type="button" class="link-btn add-limit" id="addLimitBtn" data-i18n="addLimit">+ Add another limit</button>
+
         <footer data-i18n-html="footer">
-            Works with any provider that shows a weekly usage percentage.<br>
-            Your inputs stay in this browser only. Pacing guidance, not a guarantee.
+            Works with any provider that shows a usage percentage.<br>
+            Your numbers stay in this browser only. Pacing guidance, not a guarantee.
         </footer>
     </main>
+
+    <div class="toast" id="toast" role="status">
+        <span id="toastText"></span>
+        <button type="button" class="link-btn" id="undoBtn" data-i18n="undo" hidden>Undo</button>
+    </div>
 
     <!-- Core: constants, translations and pure pace maths. No DOM access, so test/core.test.js can run it in Node. -->
     <script id="core">
@@ -848,205 +1162,420 @@
         const HOUR_MS = 60 * MINUTE_MS;
         const DAY_MS = 24 * HOUR_MS;
         const WEEK_MS = 7 * DAY_MS;
-        const EVEN_DAILY = 100 / 7;
-        const STORAGE_KEY = 'aboveorunder:v2';
-        const LEGACY_STORAGE_KEY = 'aboveorunder:v1';
+        const STORAGE_KEY = 'aboveorunder:v3';
+        const STORAGE_KEY_V2 = 'aboveorunder:v2';
+        const STORAGE_KEY_V1 = 'aboveorunder:v1';
         const LANG_KEY = 'aboveorunder:lang';
+        const MAX_LIMITS = 8;
+        const MAX_LOG = 300;
+        const NAME_MAX = 40;
+        const WEEKDAY_CODES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+        // unit: what the budget is counted in. stale: how old a reading may be before the verdict is marked out of date.
+        const WINDOWS = {
+            week: { maxMs: WEEK_MS, defaultMs: WEEK_MS, unit: DAY_MS, stale: DAY_MS },
+            h5: { maxMs: 5 * HOUR_MS, defaultMs: 5 * HOUR_MS, unit: HOUR_MS, stale: HOUR_MS },
+            month: { maxMs: 31 * DAY_MS, defaultMs: 30 * DAY_MS, unit: DAY_MS, stale: DAY_MS }
+        };
 
         // ---------- Translations ----------
         const I18N = {
             en: {
                 pageTitle: 'Above or Under · AI Usage Pace',
-                metaDescription: 'Check whether your weekly AI usage is pacing under or over your plan limit.',
+                metaDescription: 'Check whether your AI usage is pacing under or above your plan limit.',
                 langAria: 'Language',
-                subtitle: 'Is your weekly AI usage ahead of the clock or behind it?',
-                cycleTitle: 'Your cycle',
-                resetLabel: 'Weekly reset',
+                subtitle: 'Is your AI usage above or under an even pace?',
+                limitsTitle: 'Your limits',
+                limitN: 'Limit {n}',
+                addLimit: '+ Add another limit',
+                edit: 'Edit',
+                done: 'Done',
+                cycleTitle: 'Your limit',
+                step1: '1. When does your limit reset?',
+                step2: '2. How much have you used?',
+                example: 'Example',
+                nameLabel: 'Name',
+                namePlaceholder: 'For example: Claude, all models',
+                windowLabel: 'How often it resets',
+                window_week: 'Weekly',
+                window_h5: '5 hours',
+                window_month: 'Monthly',
+                resetLabel: 'Next reset',
                 modeDay: 'Day & time',
                 modeIn: 'Resets in',
                 dateTypeAria: 'How to enter your reset',
                 resetNow: 'Reset just now',
-                resetNowTitle: 'My usage window reset just now',
+                resetNow_h5: 'Started just now',
                 resetConfirmQ: 'Reset to now?',
                 confirm: 'Confirm',
                 cancel: 'Cancel',
                 weekdayAria: 'Reset weekday',
                 stepTime: 'Time',
+                stepDate: 'Day',
                 stepDays: 'Days',
                 stepHours: 'Hours',
+                stepMinutes: 'Minutes',
                 timePrev: '15 minutes earlier',
                 timeNext: '15 minutes later',
+                datePrev: 'One day earlier in the month',
+                dateNext: 'One day later in the month',
                 daysPrev: 'One day less',
                 daysNext: 'One day more',
                 hoursPrev: 'One hour less',
                 hoursNext: 'One hour more',
-                summary: 'Resets every <strong>{weekday}</strong> at {time} · next {date}',
-                summaryEmptyDay: 'Pick the weekday and time your weekly limit resets.',
+                minutesPrev: '5 minutes less',
+                minutesNext: '5 minutes more',
+                summary_week: 'Resets every <strong>{weekday}</strong> at {time} · next {date}',
+                summary_month: 'Resets monthly on day <strong>{day}</strong> at {time} · next {date}',
+                summary_h5: 'This window ends at <strong>{time}</strong>',
+                summaryEmpty_week: 'Pick the weekday and time your limit resets.',
+                summaryEmpty_month: 'Pick the day of the month and time your limit resets.',
                 summaryEmptyIn: 'Enter the countdown your provider shows until the next reset.',
-                usageUsed: 'Usage used',
-                usageRemaining: 'Usage remaining',
+                summaryNeedTime: 'Now add the time it resets.',
+                summaryNeedDay: 'Now pick the day it resets.',
+                used_week: 'Used this week',
+                used_h5: 'Used in this window',
+                used_month: 'Used this month',
+                left_week: 'Remaining this week',
+                left_h5: 'Remaining in this window',
+                left_month: 'Remaining this month',
+                usedShort: 'Used',
                 usedSoFar: 'Used so far',
                 remaining: 'Remaining',
                 usageModeLabel: 'Your provider shows',
                 decrease: 'Decrease by 1%',
                 increase: 'Increase by 1%',
                 tapToType: 'tap to type',
-                descRemaining: 'The percentage of your weekly limit you still have available, counting down from 100%.',
+                descRemaining: 'What you still have available, counting down from 100%.',
+                updated: 'Updated {ago}',
+                updatedNow: 'Updated just now',
+                updatedUnknown: 'Is this number still right?',
+                stillSame: 'Still {pct}',
+                outOfDate: 'Out of date. Update your usage above for a current verdict.',
+                offLabel: 'Days off',
+                offHint: 'Even pace skips these days. Applies to your weekly and monthly limits.',
                 paceTitle: 'Your pace',
-                emptyBoth: 'Set your usage above and your <a href="#cycleCard">weekly reset below</a>.',
-                emptyReset: 'Set your <a href="#cycleCard">weekly reset below</a> to see your pace.',
-                emptyUsage: 'Set your usage above to see your pace.',
-                weekElapsed: 'Week elapsed',
+                empty_reset: 'Set your <a href="#cycleCard">next reset</a> to see your pace.',
+                empty_both: 'Set your usage and your <a href="#cycleCard">next reset</a> to see your pace.',
+                empty_time: 'Add the <a href="#cycleCard">time of your reset</a> to see your pace.',
+                empty_day: 'Pick the <a href="#cycleCard">day of your reset</a> to see your pace.',
+                empty_usage: 'Set your usage to see your pace.',
+                fresh_week: 'New week. What does your provider show now?',
+                fresh_month: 'New month. What does your provider show now?',
+                fresh_h5: 'This 5-hour window has ended. Start the next one when you send your first message.',
+                freshZero: "It's at {pct}",
                 evenPace: 'Even pace',
                 resetsIn: 'Resets in',
-                dailyBudget: 'Daily budget left',
+                budget_day: 'Daily budget left',
+                budget_hour: 'Hourly budget left',
                 projected: 'Projected at reset',
-                footer: 'Works with any provider that shows a weekly usage percentage.<br>Your inputs stay in this browser only. Pacing guidance, not a guarantee.',
-                under: 'UNDER',
-                over: 'OVER',
-                even: 'ON PACE',
-                onPace: 'Right on pace. Keep going as you are.',
-                behind: "You're {pct} behind the clock — about {time} of usage in the bank.",
-                hitLimit: "You've hit your weekly limit. It resets in {time}.",
-                ahead: "You're {pct} ahead of the clock. Pausing for ~{time} would bring you back on pace.",
+                footer: 'Works with any provider that shows a usage percentage.<br>Your numbers stay in this browser only. Pacing guidance, not a guarantee.',
+                status_under: 'UNDER PACE',
+                status_slight: 'SLIGHTLY ABOVE',
+                status_over: 'ABOVE PACE',
+                status_even: 'ON PACE',
+                status_early: 'TOO EARLY TO TELL',
+                status_limit: 'LIMIT REACHED',
+                act_day: 'You can use about {budget} a day until {until}.',
+                act_hour: 'You can use about {budget} an hour until {until}.',
+                act_rest: 'You can use the remaining {left} before the reset in {time}.',
+                act_pause: 'Pause for about {time} to get back on pace.',
+                act_early: 'The window has only just started. Check again in a while.',
+                act_limit: 'Your usage comes back {date}, in {time}.',
+                gap_under: '{pct} under pace, about {time} of usage to spare.',
+                gap_over: '{pct} above pace.',
                 perDay: '/day',
-                limitReached: 'Limit reached',
+                perHour: '/hour',
                 leftBeforeReset: 'left before reset',
-                dailySub: '{left} left · even pace is {even}/day',
-                tooEarly: 'Too early in the cycle to tell',
+                budgetSub: '{left} left · even pace is {even}',
+                tooEarly: 'Too early to tell',
                 hitIn: "At this rate you'd hit 100% in ~{time}",
-                alreadyReached: 'Limit already reached',
-                withinLimit: 'At your current rate — within limit'
+                mayHaveHit: 'At this rate you may already be at 100%',
+                withinLimit: 'Within your limit at your recent rate',
+                historyTitle: 'History',
+                historyAria: 'Usage readings in this window compared with an even pace. Latest: {pct}.',
+                histNow: 'This window',
+                histPrev: 'Previous window',
+                histPrevEnd: 'The previous window was at {pct} at your last check.',
+                clearHistory: 'Clear history',
+                historyCleared: 'History cleared.',
+                copyLink: 'Copy link',
+                linkCopied: 'Link copied. It fills in this limit on any device.',
+                linkFailed: "Couldn't copy the link.",
+                addCalendar: 'Add reset to calendar',
+                calTitle: '{name}: usage resets',
+                calDefaultName: 'AI limit',
+                remove: 'Remove this limit',
+                removed: 'Limit removed.',
+                linkApplied: 'Filled in from your link.',
+                linkFull: 'You already have 8 limits. Remove one, then open the link again.',
+                undo: 'Undo'
             },
             id: {
                 pageTitle: 'Above or Under · Ritme Pemakaian AI',
-                metaDescription: 'Cek apakah pemakaian AI mingguanmu berada di bawah atau di atas ritme batas paketmu.',
+                metaDescription: 'Cek apakah pemakaian AI-mu berada di bawah atau di atas ritme batas paketmu.',
                 langAria: 'Bahasa',
-                subtitle: 'Apakah pemakaian AI mingguanmu lebih cepat atau lebih lambat dari waktu?',
-                cycleTitle: 'Siklusmu',
-                resetLabel: 'Reset mingguan',
+                subtitle: 'Apakah pemakaian AI-mu di atas atau di bawah ritme merata?',
+                limitsTitle: 'Batas pemakaianmu',
+                limitN: 'Batas {n}',
+                addLimit: '+ Tambah batas lain',
+                edit: 'Ubah',
+                done: 'Selesai',
+                cycleTitle: 'Batasmu',
+                step1: '1. Kapan batasmu direset?',
+                step2: '2. Sudah terpakai berapa?',
+                example: 'Contoh',
+                nameLabel: 'Nama',
+                namePlaceholder: 'Misalnya: Claude, semua model',
+                windowLabel: 'Seberapa sering direset',
+                window_week: 'Mingguan',
+                window_h5: '5 jam',
+                window_month: 'Bulanan',
+                resetLabel: 'Reset berikutnya',
                 modeDay: 'Hari & jam',
                 modeIn: 'Reset dalam',
                 dateTypeAria: 'Cara mengisi waktu reset',
                 resetNow: 'Baru saja reset',
-                resetNowTitle: 'Jendela pemakaianku baru saja direset',
+                resetNow_h5: 'Baru saja mulai',
                 resetConfirmQ: 'Atur ke sekarang?',
                 confirm: 'Ya',
                 cancel: 'Batal',
                 weekdayAria: 'Hari reset',
                 stepTime: 'Pukul',
+                stepDate: 'Tanggal',
                 stepDays: 'Hari',
                 stepHours: 'Jam',
+                stepMinutes: 'Menit',
                 timePrev: '15 menit lebih awal',
                 timeNext: '15 menit lebih lambat',
+                datePrev: 'Mundur satu tanggal',
+                dateNext: 'Maju satu tanggal',
                 daysPrev: 'Kurangi satu hari',
                 daysNext: 'Tambah satu hari',
                 hoursPrev: 'Kurangi satu jam',
                 hoursNext: 'Tambah satu jam',
-                summary: 'Reset setiap <strong>{weekday}</strong> pukul {time} · berikutnya {date}',
-                summaryEmptyDay: 'Pilih hari dan jam batas mingguanmu direset.',
+                minutesPrev: 'Kurangi 5 menit',
+                minutesNext: 'Tambah 5 menit',
+                summary_week: 'Reset setiap <strong>{weekday}</strong> pukul {time} · berikutnya {date}',
+                summary_month: 'Reset tiap tanggal <strong>{day}</strong> pukul {time} · berikutnya {date}',
+                summary_h5: 'Jendela ini berakhir pukul <strong>{time}</strong>',
+                summaryEmpty_week: 'Pilih hari dan jam batasmu direset.',
+                summaryEmpty_month: 'Pilih tanggal dan jam batasmu direset.',
                 summaryEmptyIn: 'Masukkan hitung mundur yang ditampilkan penyedia hingga reset berikutnya.',
-                usageUsed: 'Pemakaian terpakai',
-                usageRemaining: 'Sisa pemakaian',
+                summaryNeedTime: 'Sekarang isi jam resetnya.',
+                summaryNeedDay: 'Sekarang pilih hari resetnya.',
+                used_week: 'Terpakai minggu ini',
+                used_h5: 'Terpakai di jendela ini',
+                used_month: 'Terpakai bulan ini',
+                left_week: 'Sisa minggu ini',
+                left_h5: 'Sisa di jendela ini',
+                left_month: 'Sisa bulan ini',
+                usedShort: 'Terpakai',
                 usedSoFar: 'Terpakai',
                 remaining: 'Sisa',
                 usageModeLabel: 'Penyedia menampilkan',
                 decrease: 'Kurangi 1%',
                 increase: 'Tambah 1%',
                 tapToType: 'ketuk untuk mengetik',
-                descRemaining: 'Persentase batas mingguan yang masih tersedia, menghitung mundur dari 100%.',
+                descRemaining: 'Yang masih tersedia, menghitung mundur dari 100%.',
+                updated: 'Diperbarui {ago}',
+                updatedNow: 'Baru saja diperbarui',
+                updatedUnknown: 'Apakah angka ini masih benar?',
+                stillSame: 'Masih {pct}',
+                outOfDate: 'Sudah lama. Perbarui pemakaianmu di atas agar hasilnya sesuai kondisi sekarang.',
+                offLabel: 'Hari libur',
+                offHint: 'Ritme merata melewati hari ini. Berlaku untuk batas mingguan dan bulanan.',
                 paceTitle: 'Ritmemu',
-                emptyBoth: 'Atur pemakaianmu di atas dan <a href="#cycleCard">reset mingguan di bawah</a>.',
-                emptyReset: 'Atur <a href="#cycleCard">reset mingguan di bawah</a> untuk melihat ritmemu.',
-                emptyUsage: 'Atur pemakaianmu di atas untuk melihat ritmemu.',
-                weekElapsed: 'Minggu berjalan',
+                empty_reset: 'Atur <a href="#cycleCard">reset berikutnya</a> untuk melihat ritmemu.',
+                empty_both: 'Atur pemakaian dan <a href="#cycleCard">reset berikutnya</a> untuk melihat ritmemu.',
+                empty_time: 'Isi <a href="#cycleCard">jam reset</a> untuk melihat ritmemu.',
+                empty_day: 'Pilih <a href="#cycleCard">hari reset</a> untuk melihat ritmemu.',
+                empty_usage: 'Atur pemakaianmu untuk melihat ritmemu.',
+                fresh_week: 'Minggu baru. Berapa yang ditampilkan penyedia sekarang?',
+                fresh_month: 'Bulan baru. Berapa yang ditampilkan penyedia sekarang?',
+                fresh_h5: 'Jendela 5 jam ini sudah berakhir. Mulai yang berikutnya saat kamu mengirim pesan pertama.',
+                freshZero: 'Sekarang {pct}',
                 evenPace: 'Ritme merata',
                 resetsIn: 'Reset dalam',
-                dailyBudget: 'Sisa jatah harian',
+                budget_day: 'Sisa jatah harian',
+                budget_hour: 'Sisa jatah per jam',
                 projected: 'Proyeksi saat reset',
-                footer: 'Bisa dipakai dengan penyedia apa pun yang menampilkan persentase pemakaian mingguan.<br>Datamu hanya tersimpan di browser ini. Panduan ritme, bukan jaminan.',
-                under: 'DI BAWAH',
-                over: 'DI ATAS',
-                even: 'SESUAI',
-                onPace: 'Tepat sesuai ritme. Lanjutkan seperti ini.',
-                behind: 'Kamu {pct} di belakang waktu — sekitar {time} pemakaian sebagai cadangan.',
-                hitLimit: 'Kamu sudah mencapai batas mingguan. Reset dalam {time}.',
-                ahead: 'Kamu {pct} di depan waktu. Berhenti sekitar {time} akan mengembalikanmu ke ritme.',
+                footer: 'Bisa dipakai dengan penyedia apa pun yang menampilkan persentase pemakaian.<br>Angkamu hanya tersimpan di browser ini. Panduan ritme, bukan jaminan.',
+                status_under: 'DI BAWAH RITME',
+                status_slight: 'SEDIKIT DI ATAS',
+                status_over: 'DI ATAS RITME',
+                status_even: 'SESUAI RITME',
+                status_early: 'MASIH TERLALU AWAL',
+                status_limit: 'BATAS TERCAPAI',
+                act_day: 'Kamu bisa memakai sekitar {budget} per hari sampai {until}.',
+                act_hour: 'Kamu bisa memakai sekitar {budget} per jam sampai {until}.',
+                act_rest: 'Kamu bisa memakai sisa {left} sebelum reset dalam {time}.',
+                act_pause: 'Berhenti sekitar {time} untuk kembali ke ritme.',
+                act_early: 'Jendelanya baru saja mulai. Cek lagi nanti.',
+                act_limit: 'Pemakaianmu kembali {date}, dalam {time}.',
+                gap_under: '{pct} di bawah ritme, cadangan sekitar {time} pemakaian.',
+                gap_over: '{pct} di atas ritme.',
                 perDay: '/hari',
-                limitReached: 'Batas tercapai',
+                perHour: '/jam',
                 leftBeforeReset: 'tersisa sebelum reset',
-                dailySub: 'Sisa {left} · ritme merata {even}/hari',
-                tooEarly: 'Masih terlalu awal dalam siklus',
+                budgetSub: 'Sisa {left} · ritme merata {even}',
+                tooEarly: 'Masih terlalu awal',
                 hitIn: 'Dengan laju ini kamu akan mencapai 100% dalam ~{time}',
-                alreadyReached: 'Batas sudah tercapai',
-                withinLimit: 'Dengan laju saat ini — masih dalam batas'
+                mayHaveHit: 'Dengan laju ini kamu mungkin sudah mencapai 100%',
+                withinLimit: 'Masih dalam batas dengan laju terakhirmu',
+                historyTitle: 'Riwayat',
+                historyAria: 'Catatan pemakaian di jendela ini dibandingkan ritme merata. Terbaru: {pct}.',
+                histNow: 'Jendela ini',
+                histPrev: 'Jendela sebelumnya',
+                histPrevEnd: 'Jendela sebelumnya ada di {pct} saat terakhir kamu cek.',
+                clearHistory: 'Hapus riwayat',
+                historyCleared: 'Riwayat dihapus.',
+                copyLink: 'Salin tautan',
+                linkCopied: 'Tautan disalin. Tautan ini mengisi batas ini di perangkat mana pun.',
+                linkFailed: 'Tautan tidak bisa disalin.',
+                addCalendar: 'Tambahkan reset ke kalender',
+                calTitle: '{name}: pemakaian direset',
+                calDefaultName: 'Batas AI',
+                remove: 'Hapus batas ini',
+                removed: 'Batas dihapus.',
+                linkApplied: 'Diisi dari tautanmu.',
+                linkFull: 'Kamu sudah punya 8 batas. Hapus satu, lalu buka tautannya lagi.',
+                undo: 'Urungkan'
             },
             es: {
                 pageTitle: 'Above or Under · Ritmo de uso de IA',
-                metaDescription: 'Comprueba si tu uso semanal de IA va por debajo o por encima del ritmo de tu límite.',
+                metaDescription: 'Comprueba si tu uso de IA va por debajo o por encima del ritmo de tu límite.',
                 langAria: 'Idioma',
-                subtitle: '¿Tu uso semanal de IA va por delante o por detrás del reloj?',
-                cycleTitle: 'Tu ciclo',
-                resetLabel: 'Reinicio semanal',
+                subtitle: '¿Tu uso de IA va por encima o por debajo de un ritmo uniforme?',
+                limitsTitle: 'Tus límites',
+                limitN: 'Límite {n}',
+                addLimit: '+ Añadir otro límite',
+                edit: 'Editar',
+                done: 'Listo',
+                cycleTitle: 'Tu límite',
+                step1: '1. ¿Cuándo se reinicia tu límite?',
+                step2: '2. ¿Cuánto has usado?',
+                example: 'Ejemplo',
+                nameLabel: 'Nombre',
+                namePlaceholder: 'Por ejemplo: Claude, todos los modelos',
+                windowLabel: 'Cada cuánto se reinicia',
+                window_week: 'Semanal',
+                window_h5: '5 horas',
+                window_month: 'Mensual',
+                resetLabel: 'Próximo reinicio',
                 modeDay: 'Día y hora',
                 modeIn: 'Se reinicia en',
                 dateTypeAria: 'Cómo indicar tu reinicio',
                 resetNow: 'Se reinició ahora',
-                resetNowTitle: 'Mi ventana de uso se acaba de reiniciar',
+                resetNow_h5: 'Acaba de empezar',
                 resetConfirmQ: '¿Reiniciar a ahora?',
                 confirm: 'Confirmar',
                 cancel: 'Cancelar',
                 weekdayAria: 'Día de reinicio',
                 stepTime: 'Hora',
+                stepDate: 'Día',
                 stepDays: 'Días',
                 stepHours: 'Horas',
+                stepMinutes: 'Minutos',
                 timePrev: '15 minutos antes',
                 timeNext: '15 minutos después',
+                datePrev: 'Un día antes en el mes',
+                dateNext: 'Un día después en el mes',
                 daysPrev: 'Un día menos',
                 daysNext: 'Un día más',
                 hoursPrev: 'Una hora menos',
                 hoursNext: 'Una hora más',
-                summary: 'Se reinicia cada <strong>{weekday}</strong> a las {time} · próximo: {date}',
-                summaryEmptyDay: 'Elige el día y la hora en que se reinicia tu límite semanal.',
+                minutesPrev: '5 minutos menos',
+                minutesNext: '5 minutos más',
+                summary_week: 'Se reinicia cada <strong>{weekday}</strong> a las {time} · próximo: {date}',
+                summary_month: 'Se reinicia el día <strong>{day}</strong> de cada mes a las {time} · próximo: {date}',
+                summary_h5: 'Esta ventana termina a las <strong>{time}</strong>',
+                summaryEmpty_week: 'Elige el día y la hora en que se reinicia tu límite.',
+                summaryEmpty_month: 'Elige el día del mes y la hora en que se reinicia tu límite.',
                 summaryEmptyIn: 'Introduce la cuenta atrás que muestra tu proveedor hasta el próximo reinicio.',
-                usageUsed: 'Uso consumido',
-                usageRemaining: 'Uso restante',
+                summaryNeedTime: 'Ahora añade la hora del reinicio.',
+                summaryNeedDay: 'Ahora elige el día del reinicio.',
+                used_week: 'Usado esta semana',
+                used_h5: 'Usado en esta ventana',
+                used_month: 'Usado este mes',
+                left_week: 'Restante esta semana',
+                left_h5: 'Restante en esta ventana',
+                left_month: 'Restante este mes',
+                usedShort: 'Usado',
                 usedSoFar: 'Usado',
                 remaining: 'Restante',
                 usageModeLabel: 'Tu proveedor muestra',
                 decrease: 'Disminuir 1%',
                 increase: 'Aumentar 1%',
                 tapToType: 'toca para escribir',
-                descRemaining: 'El porcentaje de tu límite semanal que aún tienes disponible, contando hacia atrás desde 100%.',
+                descRemaining: 'Lo que aún tienes disponible, contando hacia atrás desde 100%.',
+                updated: 'Actualizado {ago}',
+                updatedNow: 'Actualizado ahora mismo',
+                updatedUnknown: '¿Este número sigue siendo correcto?',
+                stillSame: 'Sigue en {pct}',
+                outOfDate: 'Desactualizado. Actualiza tu uso arriba para ver el resultado actual.',
+                offLabel: 'Días libres',
+                offHint: 'El ritmo uniforme se salta estos días. Se aplica a tus límites semanales y mensuales.',
                 paceTitle: 'Tu ritmo',
-                emptyBoth: 'Indica tu uso arriba y tu <a href="#cycleCard">reinicio semanal abajo</a>.',
-                emptyReset: 'Indica tu <a href="#cycleCard">reinicio semanal abajo</a> para ver tu ritmo.',
-                emptyUsage: 'Indica tu uso arriba para ver tu ritmo.',
-                weekElapsed: 'Semana transcurrida',
+                empty_reset: 'Indica tu <a href="#cycleCard">próximo reinicio</a> para ver tu ritmo.',
+                empty_both: 'Indica tu uso y tu <a href="#cycleCard">próximo reinicio</a> para ver tu ritmo.',
+                empty_time: 'Añade la <a href="#cycleCard">hora del reinicio</a> para ver tu ritmo.',
+                empty_day: 'Elige el <a href="#cycleCard">día del reinicio</a> para ver tu ritmo.',
+                empty_usage: 'Indica tu uso para ver tu ritmo.',
+                fresh_week: 'Semana nueva. ¿Qué muestra tu proveedor ahora?',
+                fresh_month: 'Mes nuevo. ¿Qué muestra tu proveedor ahora?',
+                fresh_h5: 'Esta ventana de 5 horas ha terminado. Empieza la siguiente cuando envíes tu primer mensaje.',
+                freshZero: 'Está en {pct}',
                 evenPace: 'Ritmo uniforme',
                 resetsIn: 'Se reinicia en',
-                dailyBudget: 'Presupuesto diario',
+                budget_day: 'Presupuesto diario',
+                budget_hour: 'Presupuesto por hora',
                 projected: 'Proyección al reinicio',
-                footer: 'Funciona con cualquier proveedor que muestre un porcentaje de uso semanal.<br>Tus datos solo se guardan en este navegador. Es una guía de ritmo, no una garantía.',
-                under: 'POR DEBAJO',
-                over: 'POR ENCIMA',
-                even: 'A RITMO',
-                onPace: 'Justo a ritmo. Sigue así.',
-                behind: 'Vas {pct} por detrás del reloj: unas {time} de uso de reserva.',
-                hitLimit: 'Has alcanzado tu límite semanal. Se reinicia en {time}.',
-                ahead: 'Vas {pct} por delante del reloj. Una pausa de ~{time} te devolvería al ritmo.',
+                footer: 'Funciona con cualquier proveedor que muestre un porcentaje de uso.<br>Tus números solo se guardan en este navegador. Es una guía de ritmo, no una garantía.',
+                status_under: 'POR DEBAJO',
+                status_slight: 'ALGO POR ENCIMA',
+                status_over: 'POR ENCIMA',
+                status_even: 'A RITMO',
+                status_early: 'AÚN ES PRONTO',
+                status_limit: 'LÍMITE ALCANZADO',
+                act_day: 'Puedes usar alrededor de {budget} al día hasta el {until}.',
+                act_hour: 'Puedes usar alrededor de {budget} por hora hasta las {until}.',
+                act_rest: 'Puedes usar el {left} restante antes del reinicio en {time}.',
+                act_pause: 'Haz una pausa de unas {time} para volver al ritmo.',
+                act_early: 'La ventana acaba de empezar. Vuelve a mirar en un rato.',
+                act_limit: 'Tu uso vuelve el {date}, en {time}.',
+                gap_under: '{pct} por debajo del ritmo, unas {time} de uso de reserva.',
+                gap_over: '{pct} por encima del ritmo.',
                 perDay: '/día',
-                limitReached: 'Límite alcanzado',
+                perHour: '/hora',
                 leftBeforeReset: 'restante antes del reinicio',
-                dailySub: 'Quedan {left} · ritmo uniforme {even}/día',
-                tooEarly: 'Aún es pronto en el ciclo para saberlo',
+                budgetSub: 'Quedan {left} · ritmo uniforme {even}',
+                tooEarly: 'Aún es pronto para saberlo',
                 hitIn: 'A este ritmo llegarías al 100% en ~{time}',
-                alreadyReached: 'Límite ya alcanzado',
-                withinLimit: 'A tu ritmo actual: dentro del límite'
+                mayHaveHit: 'A este ritmo puede que ya estés al 100%',
+                withinLimit: 'Dentro del límite a tu ritmo reciente',
+                historyTitle: 'Historial',
+                historyAria: 'Lecturas de uso en esta ventana comparadas con un ritmo uniforme. Última: {pct}.',
+                histNow: 'Esta ventana',
+                histPrev: 'Ventana anterior',
+                histPrevEnd: 'La ventana anterior estaba en {pct} en tu última consulta.',
+                clearHistory: 'Borrar historial',
+                historyCleared: 'Historial borrado.',
+                copyLink: 'Copiar enlace',
+                linkCopied: 'Enlace copiado. Rellena este límite en cualquier dispositivo.',
+                linkFailed: 'No se pudo copiar el enlace.',
+                addCalendar: 'Añadir reinicio al calendario',
+                calTitle: '{name}: se reinicia el uso',
+                calDefaultName: 'Límite de IA',
+                remove: 'Eliminar este límite',
+                removed: 'Límite eliminado.',
+                linkApplied: 'Rellenado desde tu enlace.',
+                linkFull: 'Ya tienes 8 límites. Elimina uno y vuelve a abrir el enlace.',
+                undo: 'Deshacer'
             }
         };
 
-        // ---------- Pace maths ----------
+        // ---------- Windows and cycles ----------
         // Weekly cycles repeat, so any past or future reset moment maps onto the current window.
         function rollToCurrentCycle(start, now) {
             return start + Math.floor((now - start) / WEEK_MS) * WEEK_MS;
@@ -1062,34 +1591,187 @@
             return d.getTime();
         }
 
-        // `used` is the share of the weekly limit already consumed (0–100); times are epoch ms.
-        function computePace({ start, used, now }) {
-            const cycleStart = rollToCurrentCycle(start, now);
-            const resetAt = cycleStart + WEEK_MS;
-            const elapsedMs = now - cycleStart;
-            const remainingMs = resetAt - now;
-            const timeElapsed = (elapsedMs / WEEK_MS) * 100;
+        // Day `day` of a month (the last day where the month is shorter) at `minutes` past local midnight.
+        function monthlyMoment(year, month, day, minutes) {
+            const lastDay = new Date(year, month + 1, 0).getDate();
+            return new Date(year, month, Math.min(day, lastDay), 0, minutes).getTime();
+        }
+
+        // The window containing `now` as { start, end }, or null when the reset isn't known.
+        // A 5-hour window starts with the first message, so it doesn't repeat: once over, there is no current window.
+        function cycleOf(limit, now) {
+            if (limit.window === 'month') {
+                if (limit.day === null || limit.minutes === null) return null;
+                const d = new Date(now);
+                const at = offset => monthlyMoment(d.getFullYear(), d.getMonth() + offset, limit.day, limit.minutes);
+                return at(0) <= now ? { start: at(0), end: at(1) } : { start: at(-1), end: at(0) };
+            }
+            if (limit.start === null) return null;
+            if (limit.window === 'h5') {
+                const end = limit.start + WINDOWS.h5.maxMs;
+                return now >= limit.start && now < end ? { start: limit.start, end } : null;
+            }
+            const start = rollToCurrentCycle(limit.start, now);
+            return { start, end: start + WEEK_MS };
+        }
+
+        // A reading taken before the current window began says nothing about this window.
+        function currentUsage(limit, cycle) {
+            if (limit.used === null) return null;
+            if (cycle && limit.updatedAt !== null && limit.updatedAt < cycle.start) return null;
+            return limit.used;
+        }
+
+        // ---------- Days off ----------
+        // Time between two moments that doesn't fall on a day off (0 = Sunday), by the local calendar.
+        function workMs(from, to, off = []) {
+            if (to <= from) return 0;
+            if (!off.length) return to - from;
+            let total = 0;
+            const day = new Date(from);
+            day.setHours(0, 0, 0, 0);
+            while (day.getTime() < to) {
+                const dayStart = day.getTime();
+                const weekday = day.getDay();
+                day.setDate(day.getDate() + 1);
+                if (!off.includes(weekday)) total += Math.min(day.getTime(), to) - Math.max(dayStart, from);
+            }
+            return total;
+        }
+
+        // The moment when `work` ms of working time have passed since `from`, no later than `to`.
+        function momentAfterWork(from, work, to, off = []) {
+            if (!off.length) return Math.min(from + work, to);
+            let left = work;
+            const day = new Date(from);
+            day.setHours(0, 0, 0, 0);
+            while (day.getTime() < to) {
+                const begin = Math.max(day.getTime(), from);
+                const weekday = day.getDay();
+                day.setDate(day.getDate() + 1);
+                if (off.includes(weekday)) continue;
+                const span = day.getTime() - begin;
+                if (left <= span) return Math.min(begin + left, to);
+                left -= span;
+            }
+            return to;
+        }
+
+        // ---------- Pace maths ----------
+        // `used` is the share of the limit already consumed (0-100); times are epoch ms.
+        // `measuredAt` is when `used` was read, `log` holds earlier readings as { t, u }.
+        function computePace({ start, end, used, now, off = [], measuredAt = null, log = [], unit = DAY_MS }) {
+            const cycleStart = end === undefined ? rollToCurrentCycle(start, now) : start;
+            const resetAt = end === undefined ? cycleStart + WEEK_MS : end;
+            if (workMs(cycleStart, resetAt, off) <= 0) off = [];
+            const total = workMs(cycleStart, resetAt, off);
+            const share = at => (workMs(cycleStart, at, off) / total) * 100;
+
+            const timeElapsed = share(now);
             const remaining = 100 - used;
             const difference = used - timeElapsed;
 
             let status;
-            if (used >= 100) status = 'over';
+            if (used >= 100) status = 'limit';
+            else if (timeElapsed < 2 && used <= 10) status = 'early';
             else if (Math.abs(difference) < 1) status = 'even';
-            else status = difference < 0 ? 'under' : 'over';
+            else if (difference < 0) status = 'under';
+            else status = difference < 10 ? 'slight' : 'over';
 
-            const daysLeft = remainingMs / DAY_MS;
-            const dailyBudget = remaining <= 0 ? 0 : remaining / Math.max(daysLeft, 1);
-            const projected = timeElapsed < 2 ? null : (used / timeElapsed) * 100;
-            const msToLimit = projected !== null && projected > 100 && used < 100
-                ? (remaining / used) * elapsedMs
-                : null;
+            // What's left per day (or hour), or null once less than one is left.
+            const unitsLeft = workMs(now, resetAt, off) / unit;
+            const budget = unitsLeft >= 1 ? remaining / unitsLeft : null;
+
+            // Project from the moment of the reading, so an old number doesn't look better as the clock runs on.
+            const readAt = measuredAt === null ? now : Math.min(Math.max(measuredAt, cycleStart), now);
+            const readShare = share(readAt);
+            let projected = null;
+            let msToLimit = null;
+            if (readShare >= 2) {
+                const average = used / readShare;
+                const recent = recentRate(log, { cycleStart, readAt, readShare, used, share });
+                const rate = recent === null ? average : (average + recent) / 2;
+                projected = used + (100 - readShare) * rate;
+                if (projected > 100 && used < 100) {
+                    const hitShare = readShare + remaining / rate;
+                    msToLimit = Math.max(0, momentAfterWork(cycleStart, (hitShare / 100) * total, resetAt, off) - now);
+                }
+            }
 
             return {
-                cycleStart, resetAt, elapsedMs, remainingMs, timeElapsed,
-                used, remaining, difference, status,
-                // Time it takes the clock to cover the gap between usage and even pace.
-                differenceMs: (Math.abs(difference) / 100) * WEEK_MS,
-                dailyBudget, projected, msToLimit
+                cycleStart, resetAt, off,
+                elapsedMs: now - cycleStart,
+                remainingMs: resetAt - now,
+                timeElapsed, used, remaining, difference, status,
+                // Working time that the gap to even pace is worth, and how long to stop for even pace to catch up.
+                differenceMs: (Math.abs(difference) / 100) * total,
+                pauseMs: difference > 0 ? momentAfterWork(cycleStart, (used / 100) * total, resetAt, off) - now : 0,
+                budget, evenBudget: 100 / (total / unit), projected, msToLimit
+            };
+        }
+
+        // Usage per share of the window over roughly the last quarter of it, or null without a reading far enough back.
+        function recentRate(log, { cycleStart, readAt, readShare, used, share }) {
+            const earlier = log.filter(e => e.t >= cycleStart && e.t < readAt && readShare - share(e.t) >= 3 && readShare - share(e.t) <= 25);
+            if (!earlier.length) return null;
+            const from = earlier[0];
+            return Math.max(0, used - from.u) / (readShare - share(from.t));
+        }
+
+        // Add a reading. Changes within 10 minutes are one adjustment, so they replace the last entry.
+        function addReading(log, t, u) {
+            const last = log[log.length - 1];
+            const kept = last && t - last.t < 10 * MINUTE_MS ? log.slice(0, -1) : log;
+            return [...kept, { t, u }].slice(-MAX_LOG);
+        }
+
+        // ---------- State ----------
+        function newLimit(patch = {}) {
+            return {
+                id: Math.random().toString(36).slice(2, 10),
+                name: '',
+                window: 'week',
+                start: null,      // weekly and 5-hour: a reset moment (epoch ms)
+                day: null,        // monthly: day of the month; weekly: the weekday picked before a time is known
+                minutes: null,    // monthly: minutes past midnight; weekly: the time picked before a day is known
+                dateMode: 'day',
+                usageMode: 'current',
+                used: null,       // % consumed, whole number
+                updatedAt: null,  // when `used` was entered; null means unknown
+                log: [],
+                ...patch
+            };
+        }
+
+        // Accepts whatever was in storage and returns a valid state, or null.
+        function sanitizeState(raw) {
+            if (!raw || !Array.isArray(raw.limits)) return null;
+            const num = (v, min, max) => (Number.isFinite(v) && v >= min && v <= max ? v : null);
+            const limits = raw.limits.filter(l => l && typeof l === 'object').slice(0, MAX_LIMITS).map(l => {
+                const window = Object.hasOwn(WINDOWS, l.window) ? l.window : 'week';
+                const used = num(l.used, 0, 100);
+                return newLimit({
+                    ...(typeof l.id === 'string' && l.id ? { id: l.id } : {}),
+                    name: typeof l.name === 'string' ? l.name.slice(0, NAME_MAX) : '',
+                    window,
+                    start: num(l.start, -8.64e15, 8.64e15),
+                    day: window === 'month' ? num(Math.round(l.day ?? NaN), 1, 31) : num(Math.round(l.day ?? NaN), 0, 6),
+                    minutes: num(Math.round(l.minutes ?? NaN), 0, 1439),
+                    dateMode: l.dateMode === 'in' || window === 'h5' ? 'in' : 'day',
+                    usageMode: l.usageMode === 'remaining' ? 'remaining' : 'current',
+                    used: used === null ? null : Math.round(used),
+                    updatedAt: num(l.updatedAt, 0, 8.64e15),
+                    log: Array.isArray(l.log)
+                        ? l.log.filter(e => e && num(e.t, 0, 8.64e15) !== null && num(e.u, 0, 100) !== null).map(e => ({ t: e.t, u: e.u })).slice(-MAX_LOG)
+                        : []
+                });
+            });
+            if (!limits.length) return null;
+            const off = Array.isArray(raw.offDays) ? [...new Set(raw.offDays.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))] : [];
+            return {
+                limits,
+                activeId: limits.some(l => l.id === raw.activeId) ? raw.activeId : limits[0].id,
+                offDays: off.length < 7 ? off : []
             };
         }
 
@@ -1105,6 +1787,111 @@
             }
             return state;
         }
+
+        // v2 held one weekly limit and didn't record when the usage was entered.
+        function migrateV2(old) {
+            const used = Number.isFinite(old.used) ? Math.min(Math.max(old.used, 0), 100) : null;
+            return sanitizeState({ limits: [{ ...old, used, window: 'week', updatedAt: null, log: [] }] });
+        }
+
+        // ---------- Links ----------
+        // "2d5h30m" as minutes, or null.
+        function parseDuration(text) {
+            const m = /^(?:(\d{1,2})d)?(?:(\d{1,3})h)?(?:(\d{1,4})m)?$/i.exec(text);
+            if (!m || !text) return null;
+            const minutes = Number(m[1] ?? 0) * 1440 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
+            return minutes > 0 ? minutes : null;
+        }
+
+        // Reads "#limit=Codex&window=week&reset=fri-21:00&used=42&off=sat,sun" (or left=, in=2d5h). Null if nothing usable.
+        function parseLink(hash) {
+            const params = new URLSearchParams(hash.replace(/^#/, ''));
+            const out = {};
+            const pct = key => {
+                const raw = params.get(key);
+                return raw !== null && /^\d{1,3}(\.\d+)?%?$/.test(raw) && parseFloat(raw) <= 100 ? Math.round(parseFloat(raw)) : null;
+            };
+            const used = pct('used');
+            const left = pct('left');
+            if (used !== null) out.used = used;
+            else if (left !== null) out.used = 100 - left;
+
+            const reset = /^([a-z]{3}|\d{1,2})-(\d{1,2}):(\d{2})$/.exec((params.get('reset') ?? '').toLowerCase());
+            if (reset && Number(reset[2]) < 24 && Number(reset[3]) < 60) {
+                const minutes = Number(reset[2]) * 60 + Number(reset[3]);
+                const weekday = WEEKDAY_CODES.indexOf(reset[1]);
+                const date = Number(reset[1]);
+                if (weekday >= 0) out.reset = { window: 'week', day: weekday, minutes };
+                else if (date >= 1 && date <= 31) out.reset = { window: 'month', day: date, minutes };
+            }
+            const minutes = parseDuration(params.get('in') ?? '');
+            if (minutes !== null && !out.reset) out.inMinutes = minutes;
+
+            if (params.has('off')) {
+                const days = params.get('off').toLowerCase().split(',').map(d => WEEKDAY_CODES.indexOf(d)).filter(d => d >= 0);
+                if (days.length < 7) out.offDays = [...new Set(days)];
+            }
+            if (!Object.keys(out).length) return null;
+            const name = (params.get('limit') ?? '').trim().slice(0, NAME_MAX);
+            if (name) out.name = name;
+            if (Object.hasOwn(WINDOWS, params.get('window') ?? '')) out.window = params.get('window');
+            return out;
+        }
+
+        function buildLink(limit, cycle, offDays) {
+            const params = new URLSearchParams();
+            if (limit.name) params.set('limit', limit.name);
+            params.set('window', limit.window);
+            if (cycle && limit.window !== 'h5') {
+                const at = new Date(cycle.end);
+                const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+                params.set('reset', `${limit.window === 'month' ? limit.day : WEEKDAY_CODES[at.getDay()]}-${time}`);
+            }
+            const used = currentUsage(limit, cycle);
+            if (used !== null) params.set('used', used);
+            if (limit.window !== 'h5') params.set('off', offDays.map(d => WEEKDAY_CODES[d]).join(','));
+            return '#' + params.toString().replaceAll('%3A', ':').replaceAll('%2C', ',').replaceAll('+', '%20');
+        }
+
+        // ---------- Calendar ----------
+        // An iCalendar file with the reset as a repeating event (once for a 5-hour window) and an alert at that moment.
+        function buildCalendar(limit, cycle, title, now) {
+            const pad = n => String(n).padStart(2, '0');
+            const utc = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
+            const at = new Date(cycle.end);
+            // Monthly resets follow the local clock; weekly ones are a fixed number of hours apart, so they use UTC.
+            const local = `${at.getFullYear()}${pad(at.getMonth() + 1)}${pad(at.getDate())}T${pad(at.getHours())}${pad(at.getMinutes())}00`;
+            const rule = {
+                week: ['RRULE:FREQ=WEEKLY'],
+                h5: [],
+                // For day 29-31, take the last of these days that the month has.
+                month: [limit.day <= 28
+                    ? `RRULE:FREQ=MONTHLY;BYMONTHDAY=${limit.day}`
+                    : `RRULE:FREQ=MONTHLY;BYMONTHDAY=${Array.from({ length: limit.day - 27 }, (_, i) => 28 + i).join(',')};BYSETPOS=-1`]
+            }[limit.window];
+            const text = title.replace(/[\r\n]+/g, ' ').replace(/([\\;,])/g, '\\$1');
+            return [
+                'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Above or Under//EN', 'BEGIN:VEVENT',
+                `UID:${limit.id}-${cycle.end}@limit.pyudi.com`,
+                `DTSTAMP:${utc(now)}`,
+                `DTSTART:${limit.window === 'month' ? local : utc(cycle.end)}`,
+                'DURATION:PT15M',
+                ...rule,
+                ...foldLine(`SUMMARY:${text}`),
+                'TRANSP:TRANSPARENT',
+                'BEGIN:VALARM', 'ACTION:DISPLAY', ...foldLine(`DESCRIPTION:${text}`), 'TRIGGER:PT0M', 'END:VALARM',
+                'END:VEVENT', 'END:VCALENDAR', ''
+            ].join('\r\n');
+        }
+
+        // iCalendar lines hold at most 75 bytes; 24 characters is safe for any alphabet.
+        function foldLine(line) {
+            const chars = [...line];
+            if (chars.length <= 24) return [line];
+            const parts = [];
+            for (let i = 0; i < chars.length; i += 18) parts.push((i ? ' ' : '') + chars.slice(i, i + 18).join(''));
+            return parts;
+        }
     </script>
 
     <script>
@@ -1113,45 +1900,80 @@
 
         const $ = id => document.getElementById(id);
         const els = {
+            app: $('app'),
+            limitsCard: $('limitsCard'),
+            limitList: $('limitList'),
+            usageCard: $('usageCard'),
+            resultsCard: $('resultsCard'),
             cycleCard: $('cycleCard'),
             langSwitch: $('langSwitch'),
+            windowToggle: $('windowToggle'),
             dateModeToggle: $('dateModeToggle'),
             usageModeToggle: $('usageModeToggle'),
             weekdayChips: $('weekdayChips'),
-            dayInput: $('dayInput'),
-            inInput: $('inInput'),
+            offChips: $('offChips'),
+            nameInput: $('nameInput'),
+            timeInput: $('timeInput'),
+            dateInput: $('dateInput'),
             usageDisplay: $('usageDisplay'),
             usageEdit: $('usageEdit'),
             usageSlider: $('usageSlider')
         };
+        const unitInputs = { days: $('daysInput'), hours: $('hoursInput'), minutes: $('minutesInput') };
 
         // ---------- State ----------
-        // start: any reset moment of the weekly cycle (epoch ms); used: % of the limit consumed (integer).
-        const state = { start: null, dateMode: 'day', usageMode: 'current', used: null };
+        let state = null;
         let lang = 'en';
 
+        // View only, never saved.
+        let settingsOpen = false;
+        let limitOrder = [];
+
+        function read(key) {
+            try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+        }
+
         function loadState() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-                if (saved) return saved;
-                const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY));
-                if (legacy) {
-                    const migrated = migrateV1(legacy);
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-                    localStorage.removeItem(LEGACY_STORAGE_KEY);
-                    return migrated;
-                }
-            } catch (e) { /* storage unavailable or corrupt */ }
-            return null;
+            const saved = sanitizeState(read(STORAGE_KEY));
+            if (saved) return saved;
+            const v2 = read(STORAGE_KEY_V2);
+            if (v2) return migrateV2(v2);
+            const v1 = read(STORAGE_KEY_V1);
+            return v1 ? migrateV2(migrateV1(v1)) : null;
+        }
+
+        function emptyState() {
+            const first = newLimit();
+            return { limits: [first], activeId: first.id, offDays: [] };
         }
 
         function saveState() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                localStorage.removeItem(STORAGE_KEY_V2);
+                localStorage.removeItem(STORAGE_KEY_V1);
+            } catch (e) { /* storage unavailable */ }
         }
 
-        function setState(patch) {
-            Object.assign(state, patch);
+        function active() {
+            return state.limits.find(l => l.id === state.activeId) ?? state.limits[0];
+        }
+
+        // Take over what another tab saved, but stay on the limit this tab is showing.
+        function syncFromStorage() {
+            const saved = sanitizeState(read(STORAGE_KEY));
+            if (!saved) return;
+            const shown = state.activeId;
+            state = saved;
+            if (state.limits.some(l => l.id === shown)) state.activeId = shown;
+        }
+
+        // Every change starts from the latest saved state, so two open tabs don't undo each other.
+        function change(fn) {
+            syncFromStorage();
+            fn(active());
             saveState();
+            hideToast();
             update(true);
         }
 
@@ -1168,12 +1990,17 @@
             return formatters.get(key);
         }
 
-        function formatPct(value, digits = 1) {
+        function formatPct(value, digits = 0) {
             return numberFormat({ minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value) + '%';
         }
 
-        function formatUnit(n, unit, unitDisplay = 'narrow') {
-            return numberFormat({ style: 'unit', unit, unitDisplay }).format(n);
+        // Whole numbers from 10 up, one decimal below, where it matters.
+        function formatBudget(value) {
+            return formatPct(value, value < 9.95 ? 1 : 0);
+        }
+
+        function formatUnit(n, unit) {
+            return numberFormat({ style: 'unit', unit, unitDisplay: 'narrow' }).format(n);
         }
 
         function formatDuration(ms) {
@@ -1186,8 +2013,19 @@
             return formatUnit(minutes, 'minute');
         }
 
+        function formatAgo(ms) {
+            const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'always' });
+            if (ms < HOUR_MS) return rtf.format(-Math.floor(ms / MINUTE_MS), 'minute');
+            if (ms < DAY_MS) return rtf.format(-Math.floor(ms / HOUR_MS), 'hour');
+            return rtf.format(-Math.floor(ms / DAY_MS), 'day');
+        }
+
         function formatDateTime(date) {
             return date.toLocaleString(lang, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString(lang, { month: 'short', day: 'numeric' });
         }
 
         function formatTime(date) {
@@ -1199,8 +2037,16 @@
             return new Date(2024, 0, 1 + ((day + 6) % 7)).toLocaleDateString(lang, { weekday: style }).replace(/\.$/, '');
         }
 
+        function clockText(minutes) {
+            return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+        }
+
         function escapeHtml(str) {
             return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function limitName(limit) {
+            return limit.name || t('limitN', { n: state.limits.indexOf(limit) + 1 });
         }
 
         // ---------- DOM helpers ----------
@@ -1212,12 +2058,36 @@
             if (el.innerHTML !== html) el.innerHTML = html;
         }
 
-        function setPressed(group, value) {
+        // Leave a field alone while someone is typing in it.
+        function setValue(input, value) {
+            if (document.activeElement !== input && input.value !== String(value)) input.value = value;
+        }
+
+        function setPressed(group, values) {
+            const on = [values].flat().map(String);
             group.querySelectorAll('button').forEach(button => {
-                const on = button.dataset.value === String(value);
-                button.classList.toggle('active', on);
-                button.setAttribute('aria-pressed', String(on));
+                const pressed = on.includes(button.dataset.value);
+                button.classList.toggle('active', pressed);
+                button.setAttribute('aria-pressed', String(pressed));
             });
+        }
+
+        // ---------- Toast with undo ----------
+        let toastTimer = null;
+        let undoState = null;
+        function showToast(text, before = null) {
+            clearTimeout(toastTimer);
+            undoState = before;
+            $('undoBtn').hidden = before === null;
+            $('toastText').textContent = text;
+            $('toast').classList.add('show');
+            toastTimer = setTimeout(hideToast, before === null ? 5000 : 12000);
+        }
+
+        function hideToast() {
+            clearTimeout(toastTimer);
+            undoState = null;
+            $('toast').classList.remove('show');
         }
 
         // ---------- Language ----------
@@ -1235,10 +2105,11 @@
                 });
             });
 
-            els.weekdayChips.innerHTML = WEEKDAY_ORDER
-                .map(day => `<button type="button" data-value="${day}" aria-pressed="false" aria-label="${escapeHtml(weekdayName(day, 'long'))}">${escapeHtml(weekdayName(day, 'short'))}</button>`)
-                .join('');
-            dayLabelsKey = null;
+            [els.weekdayChips, els.offChips].forEach(group => {
+                group.innerHTML = WEEKDAY_ORDER
+                    .map(day => `<button type="button" data-value="${day}" aria-pressed="false" aria-label="${escapeHtml(weekdayName(day, 'long'))}">${escapeHtml(weekdayName(day, 'short'))}</button>`)
+                    .join('');
+            });
             setPressed(els.langSwitch, lang);
         }
 
@@ -1250,116 +2121,304 @@
             update(false);
         }
 
-        // ---------- Inputs ----------
-        function displayedUsage() {
-            if (state.used === null) return null;
-            return state.usageMode === 'remaining' ? 100 - state.used : state.used;
+        // ---------- Usage ----------
+        const toShown = (limit, used) => (used === null ? null : limit.usageMode === 'remaining' ? 100 - used : used);
+
+        function shownUsage(now) {
+            const limit = active();
+            return toShown(limit, currentUsage(limit, cycleOf(limit, now)));
         }
 
-        function setDisplayedUsage(value) {
+        function recordUsage(limit, used, now) {
+            limit.used = used;
+            limit.updatedAt = now;
+            limit.log = addReading(limit.log, now, used);
+        }
+
+        function setShownUsage(value) {
             const v = Math.round(Math.min(Math.max(value, 0), 100));
-            setState({ used: state.usageMode === 'remaining' ? 100 - v : v });
+            change(limit => recordUsage(limit, toShown(limit, v), Date.now()));
         }
 
         function stepUsage(dir) {
-            const base = displayedUsage() ?? (state.usageMode === 'remaining' ? 100 : 0);
-            setDisplayedUsage(base + dir);
+            const base = shownUsage(Date.now()) ?? (active().usageMode === 'remaining' ? 100 : 0);
+            setShownUsage(base + dir);
         }
 
-        // The current cycle's reset moment, or null before one is set.
-        function currentStart(now) {
-            return state.start === null ? null : new Date(rollToCurrentCycle(state.start, now));
+        // ---------- Reset ----------
+        // Weekday and time are only turned into a reset once both are known, so nothing is guessed.
+        function setReset(patch) {
+            change(limit => {
+                const now = Date.now();
+                const cycle = cycleOf(limit, now);
+                if (limit.window === 'week' && cycle) {
+                    const at = new Date(cycle.start);
+                    limit.day = at.getDay();
+                    limit.minutes = at.getHours() * 60 + at.getMinutes();
+                }
+                Object.assign(limit, patch);
+                if (limit.window === 'week' && limit.day !== null && limit.minutes !== null) {
+                    limit.start = weeklyOccurrence(limit.day, limit.minutes, now);
+                    limit.day = limit.minutes = null;
+                }
+            });
         }
 
-        function pickWeekday(day) {
-            const now = Date.now();
-            const current = currentStart(now);
-            const minutes = current ? current.getHours() * 60 + current.getMinutes() : new Date(now).getHours() * 60;
-            setState({ start: weeklyOccurrence(day, minutes, now) });
-        }
-
-        // Step the reset time of day by 15 minutes, snapping to the grid and keeping the weekday.
-        function stepTime(dir) {
-            const now = Date.now();
-            const base = currentStart(now) ?? new Date(now);
-            const m = base.getHours() * 60 + base.getMinutes();
-            const snapped = dir > 0 ? Math.floor(m / 15) * 15 + 15 : Math.ceil(m / 15) * 15 - 15;
-            setState({ start: weeklyOccurrence(base.getDay(), (snapped + 1440) % 1440, now) });
-        }
-
-        function remainingHours(now) {
-            const current = currentStart(now);
-            const remaining = current ? current.getTime() + WEEK_MS - now : WEEK_MS;
-            return Math.round(remaining / HOUR_MS);
-        }
-
-        // Step the "resets in" countdown by a day or an hour, between 1 hour and 7 days.
-        function stepCountdown(unitHours, dir) {
-            const now = Date.now();
-            const hours = Math.min(Math.max(remainingHours(now) + dir * unitHours, 1), 7 * 24);
-            setState({ start: now + hours * HOUR_MS - WEEK_MS });
-        }
-
-        function renderInputs(now) {
-            setPressed(els.dateModeToggle, state.dateMode);
-            setPressed(els.usageModeToggle, state.usageMode);
-            els.dayInput.hidden = state.dateMode !== 'day';
-            els.inInput.hidden = state.dateMode !== 'in';
-
-            const current = currentStart(now);
-            setPressed(els.weekdayChips, current ? current.getDay() : '');
-            setText($('timeValue'), current ? formatTime(current) : '—');
-
-            if (current) {
-                const hours = remainingHours(now);
-                setText($('daysValue'), formatUnit(Math.floor(hours / 24), 'day', 'long'));
-                setText($('hoursValue'), formatUnit(hours % 24, 'hour', 'long'));
-                const next = new Date(current.getTime() + WEEK_MS);
-                setHtml($('cycleSummary'), t('summary', {
-                    weekday: escapeHtml(weekdayName(current.getDay(), 'long')),
-                    time: escapeHtml(formatTime(current)),
-                    date: escapeHtml(next.toLocaleDateString(lang, { month: 'short', day: 'numeric' }))
-                }));
-            } else {
-                setText($('daysValue'), '—');
-                setText($('hoursValue'), '—');
-                setText($('cycleSummary'), t(state.dateMode === 'in' ? 'summaryEmptyIn' : 'summaryEmptyDay'));
+        // Minutes past midnight of the reset, or null while unknown.
+        function resetMinutes(now) {
+            const limit = active();
+            if (limit.window === 'week' && limit.start !== null) {
+                const at = new Date(cycleOf(limit, now).start);
+                return at.getHours() * 60 + at.getMinutes();
             }
+            return limit.minutes;
+        }
 
-            const remainingMode = state.usageMode === 'remaining';
-            setText($('usageLabel'), t(remainingMode ? 'usageRemaining' : 'usageUsed'));
-            setText($('usageDesc'), remainingMode ? t('descRemaining') : '');
+        // Step the reset time by 15 minutes, snapping to the grid and keeping the day.
+        function stepTime(dir) {
+            const m = resetMinutes(Date.now());
+            if (m === null) return setReset({ minutes: new Date().getHours() * 60 });
+            const snapped = dir > 0 ? Math.floor(m / 15) * 15 + 15 : Math.ceil(m / 15) * 15 - 15;
+            setReset({ minutes: (snapped + 1440) % 1440 });
+        }
+
+        function stepDate(dir) {
+            const day = active().day;
+            setReset({ day: day === null ? new Date().getDate() : ((day - 1 + dir + 31) % 31) + 1 });
+        }
+
+        function remainingMinutes(now) {
+            const cycle = cycleOf(active(), now);
+            return cycle ? Math.ceil((cycle.end - now) / MINUTE_MS) : null;
+        }
+
+        function setCountdown(minutes) {
+            change(limit => {
+                const { maxMs } = WINDOWS[limit.window];
+                const now = Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS;
+                const end = now + Math.min(Math.max(minutes * MINUTE_MS, MINUTE_MS), maxMs);
+                if (limit.window === 'month') {
+                    const at = new Date(end);
+                    limit.day = at.getDate();
+                    limit.minutes = at.getHours() * 60 + at.getMinutes();
+                } else {
+                    limit.start = end - maxMs;
+                    limit.day = limit.minutes = null;
+                }
+            });
+        }
+
+        function stepCountdown(minutes, dir) {
+            const base = remainingMinutes(Date.now()) ?? WINDOWS[active().window].defaultMs / MINUTE_MS;
+            setCountdown(base + dir * minutes);
+        }
+
+        // The window started this minute. A 5-hour window starts empty; for the others the new number is asked for.
+        function startNow() {
+            change(limit => {
+                const now = Date.now();
+                const minute = Math.floor(now / MINUTE_MS) * MINUTE_MS;
+                if (limit.window === 'month') {
+                    const at = new Date(minute);
+                    limit.day = at.getDate();
+                    limit.minutes = at.getHours() * 60 + at.getMinutes();
+                } else {
+                    limit.start = minute;
+                    limit.day = limit.minutes = null;
+                }
+                if (limit.window === 'h5') recordUsage(limit, 0, now);
+                else limit.used = limit.updatedAt = null;
+            });
+        }
+
+        // ---------- Limits ----------
+        function evaluate(limit, now) {
+            const cycle = cycleOf(limit, now);
+            const used = currentUsage(limit, cycle);
+            if (!cycle || used === null) return { limit, cycle, used, pace: null, stale: false };
+            const { unit, stale } = WINDOWS[limit.window];
+            const pace = computePace({
+                ...cycle, used, now, unit, log: limit.log, measuredAt: limit.updatedAt,
+                off: limit.window === 'h5' ? [] : state.offDays
+            });
+            return { limit, cycle, used, pace, stale: limit.updatedAt === null || now - limit.updatedAt > stale };
+        }
+
+        // Tightest first. Not re-sorted while a number is being adjusted, so rows don't jump.
+        function sortLimits(now) {
+            const rank = ({ pace }) => (pace === null ? -Infinity : pace.status === 'limit' ? Infinity : pace.difference);
+            limitOrder = state.limits
+                .map(limit => ({ id: limit.id, rank: rank(evaluate(limit, now)) }))
+                .sort((a, b) => (a.rank === b.rank ? 0 : b.rank - a.rank))
+                .map(l => l.id);
+        }
+
+        function selectLimit(id) {
+            change(() => { state.activeId = id; });
+            settingsOpen = !cycleOf(active(), Date.now());
+            closeResetConfirm(false);
+            update(false);
+        }
+
+        function addLimit() {
+            if (state.limits.length >= MAX_LIMITS) return;
+            change(() => {
+                const limit = newLimit();
+                state.limits.push(limit);
+                state.activeId = limit.id;
+            });
+            settingsOpen = true;
+            sortLimits(Date.now());
+            update(false);
+            els.cycleCard.scrollIntoView({ block: 'start' });
+            els.nameInput.focus({ preventScroll: true });
+        }
+
+        function removeLimit() {
+            const before = structuredClone(state);
+            change(limit => {
+                state.limits = state.limits.filter(l => l !== limit);
+                if (!state.limits.length) state = emptyState();
+                state.activeId = state.limits[0].id;
+            });
+            settingsOpen = !cycleOf(active(), Date.now());
+            sortLimits(Date.now());
+            update(false);
+            showToast(t('removed'), before);
+        }
+
+        function renderLimits(now) {
+            const many = state.limits.length > 1;
+            els.limitsCard.hidden = !many;
+            $('addLimitBtn').hidden = state.limits.length >= MAX_LIMITS;
+            if (!many) return;
+            const byId = new Map(state.limits.map(l => [l.id, l]));
+            const ids = [...limitOrder.filter(id => byId.has(id)), ...state.limits.map(l => l.id).filter(id => !limitOrder.includes(id))];
+            const focused = document.activeElement?.closest?.('#limitList button')?.dataset.id;
+            setHtml(els.limitList, ids.map(id => {
+                const limit = byId.get(id);
+                const { pace, cycle, stale } = evaluate(limit, now);
+                const tone = pace === null || stale ? 'none' : toneOf(pace.status);
+                const status = pace === null ? '–' : t('status_' + pace.status);
+                const sub = [
+                    pace === null ? null : `${t('usedShort')} ${formatPct(pace.used)}`,
+                    cycle ? `${t('resetsIn')} ${formatDuration(cycle.end - now)}` : null
+                ].filter(Boolean).join(' · ');
+                return `<li><button type="button" class="limit-row ${tone}" data-id="${escapeHtml(id)}" aria-pressed="${id === state.activeId}">`
+                    + `<span class="limit-name">${escapeHtml(limitName(limit))}</span><span class="limit-status">${escapeHtml(status)}</span>`
+                    + `<span class="limit-sub num">${escapeHtml(sub || t('window_' + limit.window))}</span></button></li>`;
+            }).join(''));
+            if (focused) els.limitList.querySelector(`[data-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+        }
+
+        // ---------- Inputs ----------
+        function renderUsage(now) {
+            const limit = active();
+            const cycle = cycleOf(limit, now);
+            const used = currentUsage(limit, cycle);
+            const shown = toShown(limit, used);
+            const remainingMode = limit.usageMode === 'remaining';
+            const label = t((remainingMode ? 'left_' : 'used_') + limit.window);
+            setText($('usageLabel'), firstRun ? t('step2') : label);
+            setText($('usageLimitName'), state.limits.length > 1 ? limitName(limit) : '');
             $('usageDesc').hidden = !remainingMode;
 
-            const shown = displayedUsage();
-            const shownText = shown === null ? '—' : formatPct(shown, 0);
+            const shownText = shown === null ? '–' : formatPct(shown);
             setText(els.usageDisplay, shownText);
-            els.usageDisplay.setAttribute('aria-label', `${t(remainingMode ? 'usageRemaining' : 'usageUsed')}: ${shownText}, ${t('tapToType')}`);
+            els.usageDisplay.setAttribute('aria-label', `${label}: ${shownText}, ${t('tapToType')}`);
             els.usageSlider.value = shown ?? 0;
             els.usageSlider.style.setProperty('--fill', (shown ?? 0) + '%');
+            els.usageSlider.setAttribute('aria-label', label);
             els.usageSlider.setAttribute('aria-valuetext', shownText);
+
+            // How old the number is, and a one-tap way to say it hasn't changed.
+            $('ageRow').hidden = used === null;
+            if (used !== null) {
+                const { stale } = WINDOWS[limit.window];
+                const age = limit.updatedAt === null ? null : now - limit.updatedAt;
+                setText($('ageText'), age === null ? t('updatedUnknown') : age < MINUTE_MS ? t('updatedNow') : t('updated', { ago: formatAgo(age) }));
+                $('ageRow').classList.toggle('stale', age === null || age > stale);
+                $('stillBtn').hidden = age !== null && age < stale / 4;
+                setText($('stillBtn'), t('stillSame', { pct: shownText }));
+            }
+        }
+
+        function summaryHtml(limit, cycle) {
+            if (cycle) {
+                const at = new Date(cycle.end);
+                return t('summary_' + limit.window, {
+                    weekday: escapeHtml(weekdayName(at.getDay(), 'long')),
+                    day: limit.day,
+                    time: escapeHtml(formatTime(at)),
+                    date: escapeHtml(formatDate(at))
+                });
+            }
+            if (limit.dateMode === 'in' || limit.window === 'h5') return t('summaryEmptyIn');
+            if (limit.day !== null) return t('summaryNeedTime');
+            if (limit.minutes !== null) return t('summaryNeedDay');
+            return t('summaryEmpty_' + limit.window);
+        }
+
+        function renderSettings(now) {
+            const limit = active();
+            const cycle = cycleOf(limit, now);
+            const untouched = !cycle && limit.start === null && limit.day === null && limit.minutes === null;
+            const open = settingsOpen || !cycle;
+            const h5 = limit.window === 'h5';
+
+            setText($('cycleTitle'), firstRun ? t('step1') : t('cycleTitle'));
+            $('cycleBody').hidden = !open;
+            $('cycleClosed').hidden = open;
+            $('doneBtn').hidden = !cycle;
+            setHtml($('cycleSummaryClosed'), summaryHtml(limit, cycle));
+            setHtml($('cycleSummary'), summaryHtml(limit, cycle));
+
+            setValue(els.nameInput, limit.name);
+            // Changing the window of a limit in use would make its readings meaningless, so it's only offered at the start.
+            $('windowField').hidden = !untouched;
+            setPressed(els.windowToggle, limit.window);
+            setPressed(els.dateModeToggle, limit.dateMode);
+            setPressed(els.usageModeToggle, limit.usageMode);
+            setPressed(els.offChips, state.offDays);
+            els.dateModeToggle.hidden = h5;
+            // The first visit asks only for what the first result needs.
+            const basics = firstRun && !cycle;
+            $('nameField').hidden = basics;
+            $('actionsField').hidden = basics;
+            $('offField').hidden = h5 || basics;
+            setText($('useNowBtn'), t(h5 ? 'resetNow_h5' : 'resetNow'));
+
+            const dayMode = !h5 && limit.dateMode === 'day';
+            $('dayInput').hidden = !dayMode;
+            $('inInput').hidden = dayMode;
+            els.weekdayChips.hidden = limit.window !== 'week';
+            $('dateRow').hidden = limit.window !== 'month';
+            $('daysRow').hidden = h5;
+
+            const weekday = limit.window !== 'week' ? null : cycle ? new Date(cycle.start).getDay() : limit.day;
+            setPressed(els.weekdayChips, weekday === null ? [] : weekday);
+            setValue(els.dateInput, limit.window === 'month' && limit.day !== null ? limit.day : '');
+            const minutes = h5 ? null : resetMinutes(now);
+            setValue(els.timeInput, minutes === null ? '' : clockText(minutes));
+
+            // The three countdown fields are one value, so none is refreshed while any of them is being typed in.
+            if (!Object.values(unitInputs).includes(document.activeElement)) {
+                const left = remainingMinutes(now);
+                setValue(unitInputs.days, left === null ? '' : Math.floor(left / 1440));
+                setValue(unitInputs.hours, left === null ? '' : Math.floor((h5 ? left : left % 1440) / 60));
+                setValue(unitInputs.minutes, left === null ? '' : left % 60);
+            }
+            $('calendarBtn').hidden = !cycle;
+            $('linkBtn').hidden = untouched && limit.used === null;
         }
 
         // ---------- Results ----------
-        let dayLabelsKey = null;
         let lastStatus = null;
         let lastSpoken = '';
         let speakTimer = null;
 
-        function renderDayLabels(cycleStart, todayIndex) {
-            const container = $('dayLabels');
-            const key = `${cycleStart}|${lang}`;
-            if (key !== dayLabelsKey) {
-                dayLabelsKey = key;
-                container.innerHTML = '';
-                for (let i = 0; i < 7; i++) {
-                    const span = document.createElement('span');
-                    span.textContent = weekdayName(new Date(cycleStart + i * DAY_MS).getDay(), 'short');
-                    container.appendChild(span);
-                }
-            }
-            [...container.children].forEach((span, i) => span.classList.toggle('today', i === todayIndex));
-        }
+        const TONES = { under: 'under', even: 'even', early: 'even', slight: 'slight', over: 'over', limit: 'over' };
+        const toneOf = status => TONES[status];
 
         // Announce only the verdict: debounced after user input, and on the clock only when the verdict flips.
         function announce(text, status, fromUser) {
@@ -1375,81 +2434,169 @@
             lastStatus = status;
         }
 
+        // The window split into labelled parts: hours, days or weeks. Days off take no room, as even pace skips them.
+        function windowParts(limit, pace) {
+            const step = { h5: HOUR_MS, week: DAY_MS, month: WEEK_MS }[limit.window];
+            const total = workMs(pace.cycleStart, pace.resetAt, pace.off);
+            const parts = [];
+            for (let from = pace.cycleStart; pace.resetAt - from > MINUTE_MS; from += step) {
+                const to = Math.min(from + step, pace.resetAt);
+                const width = (workMs(from, to, pace.off) / total) * 100;
+                const date = new Date(from);
+                const label = limit.window === 'h5' ? formatTime(date) : limit.window === 'week' ? weekdayName(date.getDay(), 'short') : formatDate(date);
+                if (width > 0) parts.push({ from, to, width, label });
+            }
+            return parts;
+        }
+
+        function renderEmpty(limit, cycle, used) {
+            const fresh = cycle && used === null && limit.used !== null;
+            const ended = !cycle && limit.window === 'h5' && limit.start !== null;
+            let text;
+            if (fresh) text = t('fresh_' + limit.window);
+            else if (ended) text = t('fresh_h5');
+            else if (cycle) text = t(limit.log.length ? 'fresh_' + limit.window : 'empty_usage');
+            else if (limit.dateMode === 'day' && limit.day !== null) text = t('empty_time');
+            else if (limit.dateMode === 'day' && limit.minutes !== null) text = t('empty_day');
+            else text = t(used === null ? 'empty_both' : 'empty_reset');
+            setHtml($('emptyText'), text);
+            const button = $('freshBtn');
+            button.hidden = !(ended || (cycle && used === null));
+            button.dataset.action = ended ? 'start' : 'zero';
+            setText(button, ended ? t('resetNow_h5') : t('freshZero', { pct: formatPct(toShown(limit, 0)) }));
+        }
+
         function renderResults(now, fromUser) {
-            const hasReset = state.start !== null;
-            const hasUsage = state.used !== null;
-            const complete = hasReset && hasUsage;
-            $('emptyState').hidden = complete;
-            $('results').hidden = !complete;
-            if (!complete) {
-                setHtml($('emptyText'), t(!hasReset && !hasUsage ? 'emptyBoth' : hasReset ? 'emptyUsage' : 'emptyReset'));
+            const limit = active();
+            let view = evaluate(limit, now);
+            const sample = view.pace === null && firstRun;
+            $('emptyState').hidden = view.pace !== null || sample;
+            $('results').hidden = view.pace === null && !sample;
+            $('results').classList.toggle('sample', sample);
+            $('results').toggleAttribute('inert', sample);
+            $('sampleTag').hidden = !sample;
+            if (view.pace === null) renderEmpty(limit, view.cycle, view.used);
+            if (view.pace === null && !sample) {
+                clearTimeout(speakTimer);
+                lastStatus = null;
                 return;
             }
+            if (sample) {
+                const start = now - 4 * DAY_MS;
+                view = { limit: newLimit(), stale: false, pace: computePace({ start, end: start + WEEK_MS, used: 40, now }) };
+            }
+            const { pace: r, stale } = view;
+            const { unit } = WINDOWS[view.limit.window];
+            const hourly = unit === HOUR_MS;
+            const resetDate = new Date(r.resetAt);
+            const tone = toneOf(r.status);
+            const perUnit = hourly ? 'perHour' : 'perDay';
 
-            const r = computePace({ start: state.start, used: state.used, now });
-            const gap = formatDuration(r.differenceMs);
-
-            // Verdict
-            $('verdict').className = 'verdict ' + r.status;
-            const word = t(r.status);
+            // Verdict: what to do first, then how far from even pace.
+            $('verdict').className = `verdict ${tone}${stale ? ' stale' : ''}`;
+            const word = t('status_' + r.status);
             setText($('status'), word);
-            let text;
-            if (r.used >= 100) text = t('hitLimit', { time: formatDuration(r.remainingMs) });
-            else if (r.status === 'even') text = t('onPace');
-            else if (r.status === 'under') text = t('behind', { pct: formatPct(-r.difference), time: gap });
-            else text = t('ahead', { pct: formatPct(r.difference), time: gap });
-            setText($('verdictText'), text);
-            announce(`${word}. ${text}`, r.status, fromUser);
+            const until = view.limit.window === 'h5' ? formatTime(resetDate)
+                : view.limit.window === 'week' ? weekdayName(resetDate.getDay(), 'long') : formatDate(resetDate);
+            let act;
+            if (r.status === 'limit') act = t('act_limit', { date: formatDateTime(resetDate), time: formatDuration(r.remainingMs) });
+            else if (r.status === 'early') act = t('act_early');
+            else if (r.difference >= 1) act = t('act_pause', { time: formatDuration(r.pauseMs) });
+            else if (r.budget === null) act = t('act_rest', { left: formatPct(r.remaining), time: formatDuration(r.remainingMs) });
+            else act = t(hourly ? 'act_hour' : 'act_day', { budget: formatBudget(r.budget), until });
+            setText($('verdictText'), act);
+            let gap = '';
+            if (r.status === 'under') gap = t('gap_under', { pct: formatPct(-r.difference), time: formatDuration(r.differenceMs) });
+            else if (r.status === 'slight' || r.status === 'over') gap = t('gap_over', { pct: formatPct(r.difference) });
+            setText($('verdictGap'), gap);
+            $('staleNote').hidden = !stale;
+            if (!sample) announce(`${word}. ${act}${stale ? ' ' + t('outOfDate') : ''}`, r.status, fromUser);
 
             // Pace bar
-            $('pace').className = 'pace ' + r.status;
-            setText($('displayUsage'), formatPct(r.used, 0));
+            $('pace').className = `pace ${tone}${stale ? ' stale' : ''}`;
+            setText($('displayUsage'), formatPct(r.used));
             setText($('timeElapsed'), formatPct(r.timeElapsed));
             $('timeFill').style.width = r.timeElapsed + '%';
             $('usageFill').style.width = r.used + '%';
             $('paceMarker').style.left = r.timeElapsed + '%';
-            renderDayLabels(r.cycleStart, Math.min(6, Math.floor(r.elapsedMs / DAY_MS)));
+            const markLabel = $('markerLabel');
+            markLabel.style.left = r.timeElapsed + '%';
+            markLabel.style.transform = `translateX(-${r.timeElapsed}%)`;
+            const showProjection = r.projected !== null && r.projected <= 100 && r.status !== 'limit';
+            $('projMarker').hidden = !showProjection;
+            $('projSwatch').hidden = !showProjection;
+            if (showProjection) $('projMarker').style.left = r.projected + '%';
+            setHtml($('partLabels'), windowParts(view.limit, r).map(p =>
+                `<span style="width:${p.width.toFixed(2)}%"${now >= p.from && now < p.to ? ' class="today"' : ''}>${p.width >= 9 ? escapeHtml(p.label) : ''}</span>`).join(''));
 
-            // Resets in
+            // At the limit the verdict already says the one thing that matters: when usage is back.
+            $('stats').hidden = r.status === 'limit';
             setText($('resetsIn'), formatDuration(r.remainingMs));
-            setText($('resetsAt'), formatDateTime(new Date(r.resetAt)));
+            setText($('resetsAt'), formatDateTime(resetDate));
 
-            // Daily budget
-            const dailyEl = $('dailyBudget');
-            if (r.remaining <= 0) {
-                setText(dailyEl, formatPct(0, 0) + t('perDay'));
-                dailyEl.className = 'stat-value num bad';
-                setText($('dailyBudgetSub'), t('limitReached'));
-            } else if (r.remainingMs < HOUR_MS) {
-                setText(dailyEl, formatPct(r.remaining, 0));
-                dailyEl.className = 'stat-value num';
-                setText($('dailyBudgetSub'), t('leftBeforeReset'));
-            } else {
-                setText(dailyEl, formatPct(r.dailyBudget) + t('perDay'));
-                dailyEl.className = 'stat-value num ' + (r.dailyBudget >= EVEN_DAILY ? 'good' : 'bad');
-                setText($('dailyBudgetSub'), t('dailySub', { left: formatPct(r.remaining, 0), even: formatPct(EVEN_DAILY) }));
-            }
+            const statTone = { under: 'good', even: 'good', slight: 'warn', over: 'bad' }[r.status] ?? '';
+            setText($('budgetLabel'), t(hourly ? 'budget_hour' : 'budget_day'));
+            $('budget').className = 'stat-value num ' + statTone;
+            setText($('budget'), r.budget === null ? formatPct(r.remaining) : formatBudget(r.budget) + t(perUnit));
+            setText($('budgetSub'), r.budget === null
+                ? t('leftBeforeReset')
+                : t('budgetSub', { left: formatPct(r.remaining), even: formatBudget(r.evenBudget) + t(perUnit) }));
 
-            // Projection at the current rate
-            const projectedEl = $('projected');
+            const projected = $('projected');
             if (r.projected === null) {
-                setText(projectedEl, '–');
-                projectedEl.className = 'stat-value num';
+                projected.className = 'stat-value num';
+                setText(projected, '–');
                 setText($('projectedSub'), t('tooEarly'));
             } else {
-                setText(projectedEl, r.projected > 999 ? '>999%' : formatPct(r.projected, 0));
-                projectedEl.className = 'stat-value num ' + (r.projected <= 100 ? 'good' : 'bad');
-                let sub = t('withinLimit');
-                if (r.msToLimit !== null) sub = t('hitIn', { time: formatDuration(r.msToLimit) });
-                else if (r.projected > 100) sub = t('alreadyReached');
-                setText($('projectedSub'), sub);
+                projected.className = 'stat-value num ' + (r.projected <= 100 ? 'good' : r.projected <= 110 ? 'warn' : 'bad');
+                setText(projected, r.projected > 999 ? '>999%' : formatPct(r.projected));
+                setText($('projectedSub'), r.msToLimit === null ? t('withinLimit')
+                    : r.msToLimit < MINUTE_MS ? t('mayHaveHit') : t('hitIn', { time: formatDuration(r.msToLimit) }));
             }
+        }
+
+        // ---------- History ----------
+        function renderHistory(now) {
+            const limit = active();
+            const cycle = cycleOf(limit, now);
+            const off = limit.window === 'h5' ? [] : state.offDays;
+            const previous = cycle && limit.window !== 'h5' ? cycleOf(limit, cycle.start - 1) : null;
+            const within = c => (c ? limit.log.filter(e => e.t >= c.start && e.t < c.end) : []);
+            const current = within(cycle);
+            const before = within(previous);
+            const card = $('historyCard');
+            card.hidden = current.length < 2 && !before.length;
+            if (card.hidden) return;
+
+            const W = 500, H = 140, P = 8;
+            const points = (entries, c) => {
+                const total = workMs(c.start, c.end, off) || 1;
+                return entries.map(e => [P + (workMs(c.start, e.t, off) / total) * (W - 2 * P), H - P - (e.u / 100) * (H - 2 * P)]);
+            };
+            const line = pts => pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+            const nowPts = cycle ? points(current, cycle) : [];
+            const prevPts = previous ? points(before, previous) : [];
+            setHtml($('historyChart'),
+                `<line class="axis" x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}"></line>`
+                + `<line class="even" x1="${P}" y1="${H - P}" x2="${W - P}" y2="${P}"></line>`
+                + (prevPts.length > 1 ? `<polyline class="prev" points="${line(prevPts)}"></polyline>` : '')
+                + prevPts.map(p => `<circle class="prev-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"></circle>`).join('')
+                + (nowPts.length > 1 ? `<polyline class="now" points="${line(nowPts)}"></polyline>` : '')
+                + nowPts.map(p => `<circle class="now-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5"></circle>`).join(''));
+            const latest = current[current.length - 1] ?? before[before.length - 1];
+            $('historyChart').setAttribute('aria-label', t('historyAria', { pct: formatPct(latest.u) }));
+            $('histPrevKey').hidden = !before.length;
+            $('histPrevEnd').hidden = !before.length;
+            if (before.length) setText($('histPrevEnd'), t('histPrevEnd', { pct: formatPct(before[before.length - 1].u) }));
         }
 
         function update(fromUser) {
             const now = Date.now();
-            renderInputs(now);
+            renderLimits(now);
+            renderUsage(now);
+            renderSettings(now);
             renderResults(now, fromUser);
+            renderHistory(now);
         }
 
         // ---------- Wiring ----------
@@ -1466,6 +2613,7 @@
             button.addEventListener('pointerdown', e => {
                 if (e.button !== 0) return;
                 e.preventDefault(); // no focus/text selection, no iOS callout
+                if (document.activeElement?.matches('input')) document.activeElement.blur(); // keep what was being typed
                 stop();
                 action();
                 delay = 180;
@@ -1478,10 +2626,12 @@
         }
 
         const stepActions = {
-            usage: dir => stepUsage(dir),
-            time: dir => stepTime(dir),
-            days: dir => stepCountdown(24, dir),
-            hours: dir => stepCountdown(1, dir)
+            usage: stepUsage,
+            time: stepTime,
+            date: stepDate,
+            days: dir => stepCountdown(1440, dir),
+            hours: dir => stepCountdown(60, dir),
+            minutes: dir => stepCountdown(5, dir)
         };
         document.querySelectorAll('.step-btn').forEach(button => {
             const action = stepActions[button.dataset.step];
@@ -1497,17 +2647,74 @@
         }
 
         onGroupClick(els.langSwitch, setLang);
-        onGroupClick(els.dateModeToggle, mode => { if (mode !== state.dateMode) setState({ dateMode: mode }); });
-        onGroupClick(els.usageModeToggle, mode => { if (mode !== state.usageMode) setState({ usageMode: mode }); });
-        onGroupClick(els.weekdayChips, day => pickWeekday(Number(day)));
+        onGroupClick(els.windowToggle, value => change(limit => {
+            limit.window = value;
+            limit.dateMode = value === 'h5' ? 'in' : 'day';
+        }));
+        onGroupClick(els.dateModeToggle, mode => change(limit => { limit.dateMode = mode; }));
+        onGroupClick(els.usageModeToggle, mode => change(limit => { limit.usageMode = mode; }));
+        onGroupClick(els.weekdayChips, day => setReset({ day: Number(day) }));
+        onGroupClick(els.offChips, value => {
+            const day = Number(value);
+            change(() => {
+                const next = state.offDays.includes(day) ? state.offDays.filter(d => d !== day) : [...state.offDays, day];
+                if (next.length < 7) state.offDays = next;
+            });
+        });
 
-        els.usageSlider.addEventListener('input', () => setDisplayedUsage(Number(els.usageSlider.value)));
+        els.limitList.addEventListener('click', e => {
+            const row = e.target.closest('button[data-id]');
+            if (row) selectLimit(row.dataset.id);
+        });
+        $('addLimitBtn').addEventListener('click', addLimit);
+        $('removeBtn').addEventListener('click', removeLimit);
+        els.nameInput.addEventListener('input', () => {
+            const name = els.nameInput.value.slice(0, NAME_MAX);
+            change(limit => { limit.name = name; });
+        });
+
+        els.usageSlider.addEventListener('input', () => setShownUsage(Number(els.usageSlider.value)));
+        $('stillBtn').addEventListener('click', () => {
+            const shown = shownUsage(Date.now());
+            if (shown !== null) setShownUsage(shown);
+            els.usageDisplay.focus({ preventScroll: true });
+        });
+        $('freshBtn').addEventListener('click', e => {
+            if (e.currentTarget.dataset.action === 'start') startNow();
+            else change(limit => recordUsage(limit, 0, Date.now()));
+            els.usageDisplay.focus({ preventScroll: true });
+        });
+
+        // Typed values: committed on Enter or when leaving the field.
+        els.timeInput.addEventListener('change', () => {
+            const m = /^(\d{2}):(\d{2})/.exec(els.timeInput.value);
+            if (m) setReset({ minutes: Number(m[1]) * 60 + Number(m[2]) });
+        });
+        els.dateInput.addEventListener('change', () => {
+            const day = Math.round(parseFloat(els.dateInput.value));
+            if (day >= 1 && day <= 31) setReset({ day });
+        });
+        els.dateInput.addEventListener('blur', () => update(false));
+        Object.values(unitInputs).forEach(input => {
+            input.addEventListener('change', () => {
+                const value = el => Math.max(0, Math.round(parseFloat(el.value)) || 0);
+                const { days, hours, minutes } = unitInputs;
+                const total = (active().window === 'h5' ? 0 : value(days) * 1440) + value(hours) * 60 + value(minutes);
+                if (total > 0) setCountdown(total);
+            });
+            input.addEventListener('blur', () => setTimeout(() => update(false)));
+            input.addEventListener('focus', () => input.select());
+        });
+        document.querySelectorAll('#cycleBody input').forEach(input => {
+            input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+        });
 
         // Tap the number to type it; Enter or leaving the field keeps it, Escape restores the previous value.
-        let usageBeforeEdit = null;
+        let beforeEdit = null;
         els.usageDisplay.addEventListener('click', () => {
-            usageBeforeEdit = state.used;
-            els.usageEdit.value = displayedUsage() ?? '';
+            const { id, used, updatedAt, log } = active();
+            beforeEdit = { id, values: { used, updatedAt, log } };
+            els.usageEdit.value = shownUsage(Date.now()) ?? '';
             els.usageDisplay.hidden = true;
             els.usageEdit.hidden = false;
             els.usageEdit.focus();
@@ -1515,57 +2722,159 @@
         });
         els.usageEdit.addEventListener('input', () => {
             const v = parseFloat(els.usageEdit.value);
-            if (Number.isFinite(v)) setDisplayedUsage(v);
+            if (Number.isFinite(v)) setShownUsage(v);
         });
-        function finishUsageEdit() {
+        function finishUsageEdit(refocus) {
             if (els.usageEdit.hidden) return;
             els.usageEdit.hidden = true;
             els.usageDisplay.hidden = false;
-            els.usageDisplay.focus();
+            if (refocus) els.usageDisplay.focus();
         }
         els.usageEdit.addEventListener('keydown', e => {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                finishUsageEdit();
+                finishUsageEdit(true);
             } else if (e.key === 'Escape') {
-                setState({ used: usageBeforeEdit });
-                finishUsageEdit();
+                change(limit => { if (limit.id === beforeEdit.id) Object.assign(limit, beforeEdit.values); });
+                finishUsageEdit(true);
             }
         });
-        els.usageEdit.addEventListener('blur', finishUsageEdit);
+        els.usageEdit.addEventListener('blur', () => finishUsageEdit(false));
 
-        // The empty state's "weekly reset below" link scrolls to the reset and focuses its first control.
+        // Settings fold away once the reset is known.
+        $('editBtn').addEventListener('click', () => {
+            settingsOpen = true;
+            update(false);
+            $('cycleTitle').focus({ preventScroll: true });
+        });
+        $('doneBtn').addEventListener('click', () => {
+            settingsOpen = false;
+            update(false);
+            $('editBtn').focus({ preventScroll: true });
+            els.usageCard.scrollIntoView({ block: 'nearest' });
+        });
+
+        // Links in the empty state scroll to the reset and focus its first control.
         $('emptyState').addEventListener('click', e => {
             if (!e.target.closest('a[href="#cycleCard"]')) return;
             e.preventDefault();
+            settingsOpen = true;
+            update(false);
             els.cycleCard.scrollIntoView({ block: 'start' });
-            const target = els.dayInput.hidden ? els.cycleCard.querySelector('[data-step="days"]') : els.weekdayChips.querySelector('button');
-            target?.focus({ preventScroll: true });
+            [...els.cycleCard.querySelectorAll('#resetField button, #resetField input')]
+                .find(el => el.offsetParent !== null && !el.closest('.field-head, .segmented'))?.focus({ preventScroll: true });
         });
 
         // "Reset just now" asks first, so a stray tap can't wipe the saved reset.
         let confirmTimer = null;
-        function showResetConfirm(show) {
+        function closeResetConfirm(refocus) {
             clearTimeout(confirmTimer);
-            $('useNowBtn').hidden = show;
-            $('resetConfirm').classList.toggle('show', show);
-            if (show) {
-                $('resetConfirmYes').focus();
-                confirmTimer = setTimeout(() => showResetConfirm(false), 8000);
-            }
+            $('useNowBtn').hidden = false;
+            $('resetConfirm').classList.remove('show');
+            if (refocus) $('useNowBtn').focus();
         }
-        function closeResetConfirm() {
-            showResetConfirm(false);
-            $('useNowBtn').focus();
-        }
-
-        $('useNowBtn').addEventListener('click', () => showResetConfirm(true));
-        $('resetConfirmNo').addEventListener('click', closeResetConfirm);
-        $('resetConfirmYes').addEventListener('click', () => {
-            closeResetConfirm();
-            setState({ start: Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS });
+        $('useNowBtn').addEventListener('click', () => {
+            $('useNowBtn').hidden = true;
+            $('resetConfirm').classList.add('show');
+            $('resetConfirmYes').focus();
+            confirmTimer = setTimeout(() => closeResetConfirm(false), 8000);
         });
-        $('resetConfirm').addEventListener('keydown', e => { if (e.key === 'Escape') closeResetConfirm(); });
+        $('resetConfirmNo').addEventListener('click', () => closeResetConfirm(true));
+        $('resetConfirmYes').addEventListener('click', () => {
+            closeResetConfirm(true);
+            startNow();
+        });
+        $('resetConfirm').addEventListener('keydown', e => { if (e.key === 'Escape') closeResetConfirm(true); });
+
+        $('clearHistoryBtn').addEventListener('click', () => {
+            const before = structuredClone(state);
+            change(limit => { limit.log = limit.updatedAt === null || limit.used === null ? [] : [{ t: limit.updatedAt, u: limit.used }]; });
+            // Drop readings from earlier windows too.
+            const cycle = cycleOf(active(), Date.now());
+            if (active().updatedAt !== null && cycle && active().updatedAt < cycle.start) change(limit => { limit.log = []; });
+            showToast(t('historyCleared'), before);
+        });
+        $('undoBtn').addEventListener('click', () => {
+            const before = undoState;
+            hideToast();
+            if (!before) return;
+            state = before;
+            saveState();
+            settingsOpen = !cycleOf(active(), Date.now());
+            sortLimits(Date.now());
+            update(false);
+        });
+
+        // ---------- Links and calendar ----------
+        $('linkBtn').addEventListener('click', async () => {
+            const limit = active();
+            const url = location.href.split('#')[0] + buildLink(limit, cycleOf(limit, Date.now()), state.offDays);
+            try {
+                await navigator.clipboard.writeText(url);
+                showToast(t('linkCopied'));
+            } catch (e) {
+                showToast(t('linkFailed'));
+            }
+        });
+
+        // Fill in numbers from the part after "#", which browsers don't send to the server.
+        function applyLink() {
+            const link = parseLink(location.hash);
+            if (!link) return false;
+            history.replaceState(null, '', location.pathname + location.search);
+            const before = structuredClone(state);
+            const same = l => l.name.toLowerCase() === link.name.toLowerCase();
+            const blank = l => !l.name && l.used === null && l.start === null && l.day === null && l.minutes === null;
+            if (link.name && state.limits.length >= MAX_LIMITS && !state.limits.some(l => same(l) || blank(l))) {
+                showToast(t('linkFull'));
+                return false;
+            }
+            change(() => {
+                let limit = active();
+                if (link.name) {
+                    limit = state.limits.find(same) ?? state.limits.find(blank);
+                    if (!limit) {
+                        limit = newLimit();
+                        state.limits.push(limit);
+                    }
+                    limit.name = link.name;
+                }
+                if (blank({ ...limit, name: '' })) {
+                    limit.window = link.reset?.window ?? link.window ?? limit.window;
+                    if (limit.window === 'h5') limit.dateMode = 'in';
+                }
+                state.activeId = limit.id;
+            });
+            // A reset only fits a limit with the same kind of window.
+            if (link.reset && link.reset.window === active().window) {
+                if (active().window === 'week') change(limit => { limit.start = null; });
+                setReset({ day: link.reset.day, minutes: link.reset.minutes });
+            } else if (link.inMinutes) {
+                setCountdown(link.inMinutes);
+            }
+            change(limit => {
+                if (link.offDays) state.offDays = link.offDays;
+                if (link.used !== undefined) recordUsage(limit, link.used, Date.now());
+            });
+            settingsOpen = !cycleOf(active(), Date.now());
+            sortLimits(Date.now());
+            update(false);
+            showToast(t('linkApplied'), before);
+            return true;
+        }
+        window.addEventListener('hashchange', applyLink);
+
+        $('calendarBtn').addEventListener('click', () => {
+            const limit = active();
+            const now = Date.now();
+            const title = t('calTitle', { name: limit.name || t('calDefaultName') });
+            const url = URL.createObjectURL(new Blob([buildCalendar(limit, cycleOf(limit, now), title, now)], { type: 'text/calendar' }));
+            const a = Object.assign(document.createElement('a'), { href: url, download: 'usage-reset.ics' });
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        });
 
         // ---------- Start ----------
         try {
@@ -1573,22 +2882,35 @@
             if (LANGS.includes(stored)) lang = stored;
         } catch (e) { /* storage unavailable */ }
 
-        const saved = loadState();
-        if (saved) {
-            if (Number.isFinite(saved.start)) state.start = saved.start;
-            if (saved.dateMode === 'in') state.dateMode = 'in';
-            if (saved.usageMode === 'remaining') state.usageMode = 'remaining';
-            if (Number.isFinite(saved.used)) state.used = Math.round(Math.min(Math.max(saved.used, 0), 100));
-        }
+        const stored = loadState();
+        state = stored ?? emptyState();
+        // First visit: ask for the reset, then the usage, above an example. Later visits start with the usage.
+        const firstRun = !stored && !parseLink(location.hash);
+        settingsOpen = !cycleOf(active(), Date.now());
+        if (firstRun) els.app.insertBefore(els.cycleCard, els.usageCard);
 
         applyStaticText();
-        update(false);
+        sortLimits(Date.now());
+        if (!applyLink()) update(false);
 
-        // Refresh on each clock minute, and right away when the tab comes back.
+        // Refresh on each clock minute, and right away when the tab comes back or another tab saves.
+        function refresh() {
+            syncFromStorage();
+            update(false);
+        }
         (function scheduleTick() {
-            setTimeout(() => { update(false); scheduleTick(); }, MINUTE_MS - (Date.now() % MINUTE_MS) + 50);
+            setTimeout(() => {
+                sortLimits(Date.now());
+                update(false);
+                scheduleTick();
+            }, MINUTE_MS - (Date.now() % MINUTE_MS) + 50);
         })();
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) update(false); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+        window.addEventListener('storage', e => { if (e.key === STORAGE_KEY) refresh(); });
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            navigator.serviceWorker.register('sw.js').catch(() => { /* works without it */ });
+        }
     </script>
 </body>
 </html>
